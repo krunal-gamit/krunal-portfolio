@@ -60,7 +60,7 @@ export function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-20 md:px-8 md:py-24"
+      className="mx-auto max-w-[1140px] scroll-mt-24 px-5 py-16 md:px-8 md:py-20"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left editorial bio card */}
@@ -72,7 +72,7 @@ export function About() {
             <div className="mb-4 font-mono text-[11.5px] tracking-[0.14em] text-green uppercase">
               01 / About
             </div>
-            <h2 className="mb-6 font-display text-[clamp(30px,4.5vw,44px)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink">
+            <h2 className="mb-5 font-display text-[clamp(24px,2.8vw,32px)] leading-[1.15] font-medium tracking-[-0.025em] text-ink">
               Design-minded engineering,{" "}
               <span className="text-ink-muted">built to last.</span>
             </h2>

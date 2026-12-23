@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
+  ChevronRight,
   Copy,
   FolderOpen,
+  Gift,
   LayoutGrid,
   ScanLine,
   Search,
@@ -14,6 +16,7 @@ import {
 import type { Profile } from "../../types/portfolio";
 import { useToast } from "../../app/AppProvider";
 import { copyTextToClipboard } from "../../utils/clipboard";
+import { getDayVerse, QUIET_VERSES } from "./gospelNotes";
 
 interface ControlCenterProps {
   profile: Profile;
@@ -25,6 +28,7 @@ interface ControlCenterProps {
   onOpenTerminal: () => void;
   onOpenFinder: () => void;
   onOpenGui: () => void;
+  onOpenStillness: () => void;
 }
 
 export function ControlCenterMenu({
@@ -36,12 +40,20 @@ export function ControlCenterMenu({
   onOpenSpotlight,
   onOpenTerminal,
   onOpenFinder,
-  onOpenGui
+  onOpenGui,
+  onOpenStillness
 }: ControlCenterProps) {
   const { addToast } = useToast();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [stillnessOpen, setStillnessOpen] = useState(false);
+  const [verseIndex, setVerseIndex] = useState(() => {
+    const today = getDayVerse();
+    const idx = QUIET_VERSES.findIndex((v) => v.reference === today.reference);
+    return idx >= 0 ? idx : 0;
+  });
   const containerRef = useRef<HTMLDivElement>(null);
+  const activeVerse = QUIET_VERSES[verseIndex];
 
   useEffect(() => {
     if (!open) return;
@@ -73,7 +85,7 @@ export function ControlCenterMenu({
   };
 
   return (
-    <div ref={containerRef} className="relative flex items-center">
+    <div ref={containerRef} className="flex items-center sm:relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -81,7 +93,7 @@ export function ControlCenterMenu({
         aria-haspopup="dialog"
         aria-label="Open Control Center"
         title="Control Center"
-        className={`inline-flex h-6 cursor-pointer items-center justify-center rounded px-1.5 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright ${
+        className={`inline-flex h-6 cursor-pointer items-center justify-center rounded px-1 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright sm:px-1.5 ${
           open ? "bg-white/[0.14]" : ""
         }`}
       >
@@ -92,7 +104,7 @@ export function ControlCenterMenu({
         <div
           role="dialog"
           aria-label="Control Center"
-          className="animate-mac-open absolute top-8 right-0 z-50 w-[284px] origin-top-right rounded-[20px] border border-white/[0.18] bg-[#0b120e]/92 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none"
+          className="animate-mac-open absolute top-8 right-2 z-50 w-[min(284px,calc(100vw-16px))] origin-top-right rounded-[20px] border border-white/[0.18] bg-[#0b120e]/92 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none sm:right-0 sm:w-[284px]"
         >
           <div className="grid grid-cols-2 gap-2.5">
             {/* Connection card */}
@@ -172,6 +184,62 @@ export function ControlCenterMenu({
                 </span>
               </button>
             </div>
+          </div>
+
+          {/* Quiet Focus / Stillness tile */}
+          <div className="mt-2.5 rounded-2xl border border-white/[0.1] bg-white/[0.04] p-2.5">
+            <button
+              type="button"
+              onClick={() => setStillnessOpen((prev) => !prev)}
+              aria-expanded={stillnessOpen}
+              className="flex w-full cursor-pointer items-center gap-2.5 text-left"
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/[0.1] text-green-bright">
+                <Gift className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[11.5px] font-semibold text-ink">
+                  Stillness
+                </div>
+                <div className="text-[9.5px] text-ink-dim">
+                  Focus · {activeVerse.reference}
+                </div>
+              </div>
+              <ChevronRight
+                className={`size-3.5 shrink-0 text-ink-dim transition-transform duration-150 ${
+                  stillnessOpen ? "rotate-90 text-green-bright" : ""
+                }`}
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </button>
+            {stillnessOpen && (
+              <div className="mt-2 border-t border-white/[0.08] pt-2 text-[10.5px] leading-snug">
+                <p className="italic text-ink-muted">“{activeVerse.text}”</p>
+                <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                  <span className="text-ink-dim">{activeVerse.reference}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onOpenStillness();
+                      }}
+                      className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-[9.5px] text-green transition-colors hover:bg-green/12 hover:text-green-bright"
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVerseIndex((prev) => (prev + 1) % QUIET_VERSES.length)}
+                      className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-[9.5px] text-green-bright/85 transition-colors hover:bg-white/[0.08] hover:text-green-bright"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Quick app switcher */}

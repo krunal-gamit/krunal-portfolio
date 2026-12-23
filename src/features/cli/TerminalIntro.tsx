@@ -1,5 +1,5 @@
 import { useApp } from "../../app/AppProvider";
-import { ASCII_BANNER_DESKTOP, ASCII_BANNER_MOBILE } from "./asciiBanner";
+import { ASCII_BANNER } from "./asciiBanner";
 
 export function TerminalIntro() {
   const { profile } = useApp();
@@ -7,23 +7,15 @@ export function TerminalIntro() {
   return (
     <div className="mb-4">
       <h1 className="sr-only">
-        KRUNAL_OS — {profile.name}, {profile.role}
+        iKG OS — {profile.name}, {profile.role}
       </h1>
 
-      {/* Desktop / Tablet ANSI Shadow symbol banner */}
+      {/* Responsive ANSI Shadow banner shared across mobile and desktop */}
       <pre
         aria-hidden="true"
-        className="no-scrollbar mb-2 hidden overflow-x-auto font-mono text-[clamp(8.5px,1.75vw,16.5px)] leading-[1.06] font-normal tracking-normal text-green [text-shadow:0_0_16px_rgba(139,255,0,0.28)] select-none sm:block"
+        className="no-scrollbar mb-2 overflow-x-auto font-mono text-[clamp(7.5px,2.9vw,16.5px)] leading-[1.06] font-normal tracking-normal text-green [text-shadow:0_0_14px_rgba(139,255,0,0.26)] select-none sm:[text-shadow:0_0_16px_rgba(139,255,0,0.28)]"
       >
-        {ASCII_BANNER_DESKTOP}
-      </pre>
-
-      {/* Mobile compact symbol banner */}
-      <pre
-        aria-hidden="true"
-        className="no-scrollbar mb-2 overflow-x-auto font-mono text-[clamp(8px,3.2vw,12px)] leading-[1.1] font-normal tracking-normal text-green [text-shadow:0_0_12px_rgba(139,255,0,0.25)] select-none sm:hidden"
-      >
-        {ASCII_BANNER_MOBILE}
+        {ASCII_BANNER}
       </pre>
 
       {/* Kali-style attribution / version divider */}
@@ -33,13 +25,17 @@ export function TerminalIntro() {
         <span>portfolio-cli</span>
         <span aria-hidden="true">::</span>
         <span className="text-green">STATUS: ONLINE</span>
+        <span aria-hidden="true" className="text-ink-dim/45">::</span>
+        <span className="text-ink-dim/55 transition-colors hover:text-green-bright/80" title="Soli Deo Gloria">
+          S.D.G.
+        </span>
       </div>
 
       {/* Kali-style left-anchored info tree (never breaks on narrow viewports) */}
       <div className="w-full space-y-1 font-mono text-[12.5px] leading-[1.6] md:text-[13px]">
         <div className="text-green-muted">
           <span aria-hidden="true">┌──(</span>
-          <span className="text-green-bright">krunal_os</span>
+          <span className="text-green-bright">iKG OS</span>
           <span aria-hidden="true">)-[</span>
           <span className="text-ink-muted">system-info</span>
           <span aria-hidden="true">]</span>

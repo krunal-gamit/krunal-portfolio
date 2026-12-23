@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
 import {
-  Briefcase,
-  Code2,
   FileText,
-  FolderOpen,
   FolderGit2,
-  HelpCircle,
+  Gamepad2,
+  Gift,
   LayoutGrid,
-  Mail,
+  Music2,
   Search,
-  Terminal as TerminalIcon,
-  User
+  Terminal as TerminalIcon
 } from "lucide-react";
 import { WifiMenu } from "./WifiPopover";
+import { BatteryMenu } from "./BatteryPopover";
+import { AboutOsMenu } from "./AboutOsMenu";
 import { CalendarMenu } from "./CalendarPopover";
 import { ControlCenterMenu } from "./ControlCenterPopover";
+import { MacDock } from "./MacDock";
+import { DesktopMusicWidget } from "./music/DesktopMusicWidget";
+import type { LofiPlayerController } from "./music/useLofiPlayer";
 import type { Profile } from "../../types/portfolio";
 import type { FinderFolderId } from "./finderData";
 import { experience } from "../../data/experience";
@@ -32,6 +34,16 @@ interface MacDesktopProps {
   isFinderVisible: boolean;
   isTerminalRunning: boolean;
   isFinderRunning: boolean;
+  isGamesOpen: boolean;
+  isGamesRunning: boolean;
+  isGamesInDock: boolean;
+  isMusicOpen: boolean;
+  isMusicRunning: boolean;
+  isMusicInDock: boolean;
+  isMusicPlaying: boolean;
+  musicTitle: string;
+  musicPlayer: LofiPlayerController;
+  isStillnessOpen: boolean;
   isTerminalInDock: boolean;
   isFinderInDock: boolean;
   dockBouncing: boolean;
@@ -42,6 +54,9 @@ interface MacDesktopProps {
   onOpenGui: () => void;
   onRunInTerminal: (cmd: string) => void;
   onOpenSpotlight: () => void;
+  onOpenStillness: () => void;
+  onOpenGames: () => void;
+  onOpenMusic: () => void;
   scanlinesEnabled: boolean;
   onToggleScanlines: () => void;
   motionEnabled: boolean;
@@ -50,19 +65,22 @@ interface MacDesktopProps {
   finderNode?: React.ReactNode;
 }
 
+function formatMenuTimeOnly(date: Date, use24h: boolean): string {
+  return date.toLocaleTimeString("en-US", {
+    hour: use24h ? "2-digit" : "numeric",
+    minute: "2-digit",
+    ...(use24h ? { second: "2-digit" } : {}),
+    hour12: !use24h
+  });
+}
+
 function formatMenuClock(date: Date, use24h: boolean): string {
   const dayPart = date.toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
     day: "numeric"
   });
-  const timePart = date.toLocaleTimeString("en-US", {
-    hour: use24h ? "2-digit" : "numeric",
-    minute: "2-digit",
-    ...(use24h ? { second: "2-digit" } : {}),
-    hour12: !use24h
-  });
-  return `${dayPart}  ${timePart}`;
+  return `${dayPart}  ${formatMenuTimeOnly(date, use24h)}`;
 }
 
 function formatWidgetTime(date: Date, use24h: boolean): string {
@@ -91,6 +109,16 @@ export function MacDesktop({
   isFinderVisible,
   isTerminalRunning,
   isFinderRunning,
+  isGamesOpen,
+  isGamesRunning,
+  isGamesInDock,
+  isMusicOpen,
+  isMusicRunning,
+  isMusicInDock,
+  isMusicPlaying,
+  musicTitle,
+  musicPlayer,
+  isStillnessOpen,
   isTerminalInDock,
   isFinderInDock,
   dockBouncing,
@@ -101,6 +129,9 @@ export function MacDesktop({
   onOpenGui,
   onRunInTerminal,
   onOpenSpotlight,
+  onOpenStillness,
+  onOpenGames,
+  onOpenMusic,
   scanlinesEnabled,
   onToggleScanlines,
   motionEnabled,
@@ -128,17 +159,11 @@ export function MacDesktop({
     (activeApp === "finder" && isFinderVisible && finderState === "maximized");
   const totalSkills = skills.reduce((sum, group) => sum + group.items.length, 0);
 
-  const dockIconClass =
-    "group relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[13px] border shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_18px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:-translate-y-2 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:size-12 md:rounded-[14px]";
-
-  const dockTooltipClass =
-    "pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/15 bg-[#0b110d]/90 px-2 py-0.5 font-sans text-[11px] font-medium text-ink opacity-0 shadow-lg backdrop-blur-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100";
-
   const desktopIconClass =
-    "group flex w-[82px] cursor-pointer flex-col items-center gap-1 rounded-xl px-1.5 py-1.5 text-center transition-colors duration-150 hover:bg-white/[0.1] focus-visible:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-green-bright/80";
+    "group flex w-full cursor-pointer flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center transition-colors duration-150 hover:bg-white/[0.1] focus-visible:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-green-bright/80 md:w-[82px] md:px-1.5";
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#040806]">
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#040806]">
       {/* Latest macOS-inspired dark Liquid Glass / aurora wallpaper */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -172,7 +197,7 @@ export function MacDesktop({
 
       {/* Persistent translucent macOS top Menu Bar */}
       <div
-        className={`relative z-40 h-7 shrink-0 items-center justify-between border-b border-white/[0.08] bg-black/28 px-3 font-sans text-[12px] text-ink/90 backdrop-blur-2xl backdrop-saturate-150 select-none transition-all duration-200 motion-reduce:transition-none ${
+        className={`relative z-40 h-7 shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-black/28 px-2 font-sans text-[12px] text-ink/90 backdrop-blur-2xl backdrop-saturate-150 select-none transition-all duration-200 motion-reduce:transition-none sm:px-3 ${
           isMaximized
             ? "hidden"
             : isDesktopFocused
@@ -181,40 +206,40 @@ export function MacDesktop({
         }`}
       >
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
-          <button
-            type="button"
-            onClick={onRestoreTerminal}
-            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded px-2 font-pixel text-[17px] leading-none text-green transition-colors hover:bg-white/[0.12]"
-            title="Open krunal_os Terminal"
-            aria-label="Open krunal_os Terminal"
-          >
-            KG
-          </button>
+          <AboutOsMenu
+            profile={profile}
+            onOpenTerminal={onRestoreTerminal}
+            onOpenFinder={() => onOpenFinder()}
+            onOpenGui={onOpenGui}
+            onOpenStillness={onOpenStillness}
+          />
           <button
             type="button"
             onClick={() => (isDesktopFocused || activeApp === "finder" ? onOpenFinder() : onRestoreTerminal())}
-            className="h-6 cursor-pointer rounded px-2 font-semibold text-ink transition-colors hover:bg-white/[0.12]"
+            className="h-6 cursor-pointer truncate rounded px-1.5 font-semibold text-ink transition-colors hover:bg-white/[0.12] sm:px-2"
           >
             {isDesktopFocused ? "Finder" : activeApp === "finder" ? "Finder" : "Terminal"}
           </button>
-          <button
-            type="button"
-            onClick={() => onOpenFinder()}
-            className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink sm:inline-flex sm:items-center"
-          >
-            Finder
-          </button>
+          {!isDesktopFocused && activeApp !== "finder" && (
+            <button
+              type="button"
+              onClick={() => onOpenFinder()}
+              className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink sm:inline-flex sm:items-center"
+            >
+              Finder
+            </button>
+          )}
           <button
             type="button"
             onClick={onNewSession}
-            className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink sm:inline-flex sm:items-center"
+            className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink md:inline-flex md:items-center"
           >
             New Session
           </button>
           <button
             type="button"
             onClick={onOpenGui}
-            className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink sm:inline-flex sm:items-center"
+            className="hidden h-6 cursor-pointer rounded px-2 text-ink/80 transition-colors hover:bg-white/[0.12] hover:text-ink md:inline-flex md:items-center"
           >
             GUI View
           </button>
@@ -227,14 +252,27 @@ export function MacDesktop({
           </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 text-ink/85">
+        <div className="flex shrink-0 items-center gap-0.5 text-ink/85 sm:gap-1">
+          {isMusicPlaying && !isMusicOpen && (
+            <button
+              type="button"
+              onClick={onOpenMusic}
+              title={`Now playing: ${musicTitle}`}
+              aria-label={`Restore music player — now playing ${musicTitle}`}
+              className="hidden h-6 cursor-pointer items-center gap-1 rounded px-1.5 font-mono text-[10.5px] text-green-bright transition-colors hover:bg-white/[0.12] sm:inline-flex"
+            >
+              <Music2 className="size-3 animate-pulse" strokeWidth={2.2} aria-hidden="true" />
+              <span className="hidden max-w-[92px] truncate lg:inline">{musicTitle}</span>
+            </button>
+          )}
+          <BatteryMenu />
           <WifiMenu />
           <button
             type="button"
             onClick={onOpenSpotlight}
             aria-label="Open Spotlight Search (Cmd+K or Ctrl+K)"
             title="Spotlight Search (⌘K / Ctrl+K)"
-            className="inline-flex h-6 cursor-pointer items-center justify-center rounded px-1.5 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright"
+            className="inline-flex h-6 cursor-pointer items-center justify-center rounded px-1 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright sm:px-1.5"
           >
             <Search className="size-3.5 text-ink/90" strokeWidth={2} aria-hidden="true" />
           </button>
@@ -248,19 +286,21 @@ export function MacDesktop({
             onOpenTerminal={onRestoreTerminal}
             onOpenFinder={() => onOpenFinder()}
             onOpenGui={onOpenGui}
+            onOpenStillness={onOpenStillness}
           />
           <CalendarMenu
             now={now}
             use24h={use24h}
             onToggle24h={toggle24h}
             label={formatMenuClock(now, use24h)}
+            compactLabel={formatMenuTimeOnly(now, use24h)}
           />
         </div>
       </div>
 
       {/* Persistent desktop workspace (always mounted underneath so Terminal animates right OVER it) */}
       <div
-        className={`relative z-10 flex flex-1 flex-col justify-between px-4 pt-5 pb-24 transition-[opacity,transform,filter] duration-300 motion-reduce:transition-none sm:px-6 md:pt-5 md:pr-2.5 md:pl-7 ${
+        className={`no-scrollbar relative z-10 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-3 pt-4 pb-20 transition-[opacity,transform,filter] duration-300 motion-reduce:transition-none sm:px-6 md:overflow-hidden md:pt-5 md:pr-2.5 md:pb-24 md:pl-7 ${
           isMaximized
             ? "pointer-events-none opacity-0"
             : isDesktopFocused
@@ -269,9 +309,9 @@ export function MacDesktop({
         }`}
         aria-hidden={isMaximized || undefined}
       >
-        <div className="flex flex-1 flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-1 flex-col gap-4 md:min-h-0 md:flex-row md:items-start md:justify-between md:gap-6">
           {/* Top-left: Latest macOS Liquid Glass Desktop Widgets */}
-          <div className="flex w-full max-w-[340px] flex-col gap-3.5">
+          <div className="flex w-full max-w-[340px] flex-col gap-3 md:gap-3.5">
             <button
               type="button"
               onClick={toggle24h}
@@ -290,9 +330,9 @@ export function MacDesktop({
                 />
                 <span>
                   {windowState === "minimized"
-                    ? "krunal_os minimized in Dock"
+                    ? "iKG OS minimized in Dock"
                     : isTerminalRunning
-                      ? "krunal_os session active"
+                      ? "iKG OS session active"
                       : "Desktop ready · no active terminal"}
                 </span>
               </div>
@@ -312,8 +352,8 @@ export function MacDesktop({
                     {profile.role}
                   </div>
                 </div>
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-green/35 bg-[#070b08]/80 font-pixel text-xl text-green">
-                  KG
+                <div className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl border border-green/35 bg-[#070b08]/80 px-2 font-pixel text-[19px] text-green">
+                  iKG
                 </div>
               </div>
               <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-white/[0.1] pt-3 font-mono text-[11px]">
@@ -337,16 +377,18 @@ export function MacDesktop({
                 </div>
               </div>
             </button>
+
+            <DesktopMusicWidget player={musicPlayer} onOpenFull={onOpenMusic} />
           </div>
 
           {/* Right-side: Authentic macOS Desktop Shortcut Icons pinned to the right edge */}
-          <div className="grid grid-cols-3 gap-2 self-start sm:grid-cols-4 md:ml-auto md:grid-cols-1 md:gap-1.5 md:justify-items-end">
+          <div className="grid w-full grid-cols-4 gap-x-1 gap-y-2 self-start md:ml-auto md:w-auto md:grid-cols-2 md:gap-1.5 md:justify-items-end [@media(min-width:768px)_and_(min-height:980px)]:grid-cols-1">
             <button type="button" onClick={onRestoreTerminal} className={desktopIconClass}>
               <span className="flex size-11 items-center justify-center rounded-[12px] border border-green/45 bg-[#070d09]/90 text-green shadow-[0_10px_24px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-150 group-hover:scale-105">
                 <TerminalIcon className="size-6" strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span className="font-sans text-[11px] font-medium leading-tight text-ink [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
-                krunal_os
+                iKG OS
               </span>
             </button>
 
@@ -376,6 +418,66 @@ export function MacDesktop({
                 Projects
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={onOpenStillness}
+              title="Stillness — a quiet gift to pause, reflect, and meet Jesus"
+              className={desktopIconClass}
+            >
+              <span className="flex size-11 items-center justify-center rounded-[12px] border border-green/40 bg-gradient-to-br from-[#1f3b26]/92 to-[#0e2017]/94 text-green-bright shadow-[0_10px_24px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-transform duration-150 group-hover:scale-105 group-hover:border-green/70">
+                <Gift className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="font-sans text-[11px] font-medium leading-tight text-ink [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                Stillness
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenGames}
+              title="Open iKG OS Arcade"
+              className={desktopIconClass}
+            >
+              <span className="flex size-11 items-center justify-center rounded-[12px] border border-warning/35 bg-gradient-to-br from-[#352b14]/92 to-[#17120a]/94 text-warning shadow-[0_10px_24px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-transform duration-150 group-hover:scale-105 group-hover:border-warning/70">
+                <Gamepad2 className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="font-sans text-[11px] font-medium leading-tight text-ink [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                Games
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenMusic}
+              title="Lo-Fi Hymns — quiet Christian lo-fi player"
+              className={desktopIconClass}
+            >
+              <span className="flex size-11 items-center justify-center rounded-[12px] border border-green/35 bg-gradient-to-br from-[#17302a]/92 to-[#0b1818]/94 text-green-bright shadow-[0_10px_24px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-transform duration-150 group-hover:scale-105 group-hover:border-green/65">
+                <Music2 className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="font-sans text-[11px] font-medium leading-tight text-ink [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                Lo-Fi
+              </span>
+            </button>
+
+            {profile.linkedinUrl ? (
+              <a
+                href={profile.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={desktopIconClass}
+              >
+                <span className="flex size-11 items-center justify-center rounded-[12px] border border-[#3898ff]/35 bg-gradient-to-br from-[#0a66c2]/90 to-[#084587]/95 text-white shadow-[0_10px_24px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.24)] transition-transform duration-150 group-hover:scale-105 group-hover:border-[#5aa8ff]/70">
+                  <svg className="size-5.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                  </svg>
+                </span>
+                <span className="font-sans text-[11px] font-medium leading-tight text-ink [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                  LinkedIn
+                </span>
+              </a>
+            ) : null}
 
             {profile.githubUrl ? (
               <a
@@ -432,6 +534,13 @@ export function MacDesktop({
             ) : null}
           </div>
         </div>
+        <span
+          title="Soli Deo Gloria"
+          aria-label="Soli Deo Gloria"
+          className="pointer-events-auto hidden self-end font-mono text-[10px] tracking-[0.26em] text-ink-dim/40 select-none transition-colors hover:text-green-bright/70 md:absolute md:right-6 md:bottom-5 md:block"
+        >
+          S.D.G.
+        </span>
       </div>
 
       {/* Overlay slots: Terminal & Finder float RIGHT OVER the live macOS desktop */}
@@ -455,188 +564,40 @@ export function MacDesktop({
         </div>
       )}
 
-      {/* Persistent floating latest macOS Liquid Glass Dock */}
+      {/* Persistent floating Liquid Glass Dock with macOS magnification */}
       {!isMaximized && (
-        <nav
-          aria-label="Dock"
-          className={`fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-24px)] -translate-x-1/2 items-end rounded-[22px] border border-white/[0.18] bg-white/[0.08] px-3 py-2 shadow-[0_24px_60px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-[padding,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-3.5 sm:py-2 ${
+        <div
+          className={`fixed bottom-3 left-1/2 z-40 -translate-x-1/2 ${
             isDesktopFocused ? "flex" : "hidden md:flex"
           }`}
         >
-          <div className="flex items-end gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={() => onOpenFinder()}
-            aria-label={finderState === "minimized" ? "Restore Finder" : "Open Finder"}
-            className={`${dockIconClass} border-[#5ec3ff]/40 bg-gradient-to-b from-[#2f7d69]/95 to-[#164246]/95 text-[#e6fff4] hover:border-green-bright/65 ${
-              finderDockBouncing ? "animate-dock-bounce motion-reduce:animate-none" : ""
-            }`}
-          >
-            <span className={dockTooltipClass}>
-              {finderState === "minimized" ? "Restore Finder" : "Finder"}
-            </span>
-            <FolderOpen className="size-5 md:size-6" strokeWidth={1.85} aria-hidden="true" />
-            {isFinderRunning && (
-              <span
-                className="absolute -bottom-1.5 size-1 rounded-full bg-green shadow-[0_0_6px_rgba(139,255,0,0.95)]"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onRestoreTerminal}
-            aria-label={windowState === "minimized" ? "Restore krunal_os terminal" : "Open krunal_os terminal"}
-            className={`${dockIconClass} border-green/45 bg-[#060c08]/95 text-green hover:border-green ${
-              dockBouncing ? "animate-dock-bounce motion-reduce:animate-none" : ""
-            }`}
-          >
-            <span className={dockTooltipClass}>
-              {windowState === "minimized" ? "Restore Terminal" : "Terminal"}
-            </span>
-            <TerminalIcon className="size-5 md:size-6" strokeWidth={1.9} aria-hidden="true" />
-            {isTerminalRunning && (
-              <span
-                className="absolute -bottom-1.5 size-1 rounded-full bg-green shadow-[0_0_6px_rgba(139,255,0,0.95)]"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenGui}
-            aria-label="Open GUI Portfolio"
-            className={`${dockIconClass} border-white/20 bg-gradient-to-br from-[#1d5438]/90 to-[#0e2a2c]/90 text-green-bright hover:border-green/55`}
-          >
-            <span className={dockTooltipClass}>Portfolio GUI</span>
-            <LayoutGrid className="size-5 md:size-6" strokeWidth={1.8} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onRunInTerminal("whoami")}
-            aria-label="Run whoami in terminal"
-            className={`${dockIconClass} hidden border-white/16 bg-white/[0.1] text-ink hover:border-green/45 hover:text-green-bright sm:flex`}
-          >
-            <span className={dockTooltipClass}>About (whoami)</span>
-            <User className="size-5 md:size-6" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onRunInTerminal("experience")}
-            aria-label="Run experience in terminal"
-            className={`${dockIconClass} border-white/16 bg-white/[0.1] text-ink hover:border-green/45 hover:text-green-bright`}
-          >
-            <span className={dockTooltipClass}>Experience</span>
-            <Briefcase className="size-5 md:size-6" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onRunInTerminal("skills")}
-            aria-label="Run skills in terminal"
-            className={`${dockIconClass} border-white/16 bg-white/[0.1] text-ink hover:border-green/45 hover:text-green-bright`}
-          >
-            <span className={dockTooltipClass}>Skills</span>
-            <Code2 className="size-5 md:size-6" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onRunInTerminal("contact")}
-            aria-label="Run contact in terminal"
-            className={`${dockIconClass} border-white/16 bg-white/[0.1] text-ink hover:border-green/45 hover:text-green-bright`}
-          >
-            <span className={dockTooltipClass}>Contact</span>
-            <Mail className="size-5 md:size-6" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onRunInTerminal("help")}
-            aria-label="Run help in terminal"
-            className={`${dockIconClass} hidden border-white/16 bg-white/[0.1] text-ink hover:border-green/45 hover:text-green-bright sm:flex`}
-          >
-            <span className={dockTooltipClass}>Help</span>
-            <HelpCircle className="size-5 md:size-6" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-          </div>
-
-          {/* Animated separator + minimized window thumbnails (smooth Dock width expansion) */}
-          <span
-            aria-hidden="true"
-            className={`h-8 shrink-0 self-center bg-white/18 transition-[width,margin,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-              isTerminalInDock || isFinderInDock
-                ? "ml-2.5 w-px opacity-100 sm:ml-3"
-                : "ml-0 w-0 opacity-0"
-            }`}
+          <MacDock
+            activeApp={activeApp}
+            windowState={windowState}
+            finderState={finderState}
+            isTerminalRunning={isTerminalRunning}
+            isFinderRunning={isFinderRunning}
+            isGamesOpen={isGamesOpen}
+            isGamesRunning={isGamesRunning}
+            isGamesInDock={isGamesInDock}
+            isMusicOpen={isMusicOpen}
+            isMusicRunning={isMusicRunning}
+            isMusicInDock={isMusicInDock}
+            isMusicPlaying={isMusicPlaying}
+            isStillnessOpen={isStillnessOpen}
+            isTerminalInDock={isTerminalInDock}
+            isFinderInDock={isFinderInDock}
+            dockBouncing={dockBouncing}
+            finderDockBouncing={finderDockBouncing}
+            onRestoreTerminal={onRestoreTerminal}
+            onOpenFinder={onOpenFinder}
+            onOpenGui={onOpenGui}
+            onOpenGames={onOpenGames}
+            onOpenMusic={onOpenMusic}
+            onOpenStillness={onOpenStillness}
+            onRunInTerminal={onRunInTerminal}
           />
-
-          <div
-            aria-hidden={!isTerminalInDock}
-            className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-              isTerminalInDock
-                ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
-                : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
-            }`}
-          >
-            <button
-              type="button"
-              tabIndex={isTerminalInDock ? 0 : -1}
-              onClick={onRestoreTerminal}
-              aria-label="Restore minimized krunal_os window"
-              className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[9px] border border-white/25 bg-[#070b08]/95 shadow-[0_8px_18px_rgba(0,0,0,0.55)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
-            >
-              <span className={dockTooltipClass}>krunal_os — -zsh</span>
-              <span className="flex h-2.5 w-full items-center gap-0.5 rounded-t-[8px] border-b border-white/10 bg-white/10 px-1">
-                <span className="size-1 rounded-full bg-[#ff5f57]" />
-                <span className="size-1 rounded-full bg-[#febc2e]" />
-                <span className="size-1 rounded-full bg-[#28c840]" />
-              </span>
-              <span className="flex flex-1 flex-col justify-center gap-0.5 px-1.5">
-                <span className="h-1 w-9 rounded-full bg-green/80" />
-                <span className="h-0.5 w-7 rounded-full bg-white/25" />
-                <span className="h-0.5 w-5 rounded-full bg-green/45" />
-              </span>
-            </button>
-          </div>
-
-          <div
-            aria-hidden={!isFinderInDock}
-            className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-              isFinderInDock
-                ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
-                : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
-            }`}
-          >
-            <button
-              type="button"
-              tabIndex={isFinderInDock ? 0 : -1}
-              onClick={() => onOpenFinder()}
-              aria-label="Restore minimized Finder window"
-              className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[9px] border border-white/25 bg-[#0a120d]/95 shadow-[0_8px_18px_rgba(0,0,0,0.55)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
-            >
-              <span className={dockTooltipClass}>Finder — krunal_os</span>
-              <span className="flex h-2.5 w-full items-center gap-0.5 rounded-t-[8px] border-b border-white/10 bg-white/10 px-1">
-                <span className="size-1 rounded-full bg-[#ff5f57]" />
-                <span className="size-1 rounded-full bg-[#febc2e]" />
-                <span className="size-1 rounded-full bg-[#28c840]" />
-              </span>
-              <span className="flex flex-1 gap-1 p-1.5">
-                <span className="h-full w-2.5 rounded-sm bg-white/15" />
-                <span className="grid flex-1 grid-cols-2 gap-0.5">
-                  <span className="rounded-[2px] bg-green/40" />
-                  <span className="rounded-[2px] bg-white/20" />
-                  <span className="rounded-[2px] bg-white/20" />
-                  <span className="rounded-[2px] bg-green/25" />
-                </span>
-              </span>
-            </button>
-          </div>
-        </nav>
+        </div>
       )}
     </div>
   );

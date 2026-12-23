@@ -85,7 +85,7 @@ export function TerminalHeader({
       <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center gap-1.5 px-28 font-sans text-[12.5px] font-medium tracking-[0.01em] text-ink/80">
         <Folder className="hidden size-3.5 shrink-0 fill-green/25 text-green/80 xs:block" strokeWidth={1.75} aria-hidden="true" />
         <span className="truncate">
-          krunal_os <span className="hidden text-ink-dim md:inline">— -zsh — {cols}×{rows}</span>
+          iKG OS <span className="hidden text-ink-dim md:inline">— -zsh — {cols}×{rows}</span>
         </span>
       </div>
 
@@ -104,7 +104,7 @@ export function TerminalHeader({
           type="button"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3 font-sans text-xs font-medium text-ink/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md transition-all duration-150 hover:border-green/45 hover:bg-green/12 hover:text-green-bright md:min-h-7 md:px-2.5 md:text-[11.5px]"
           onClick={() => onToggleMode(mode === "cli" ? "gui" : "cli")}
-          aria-label={mode === "cli" ? "Switch to graphical portfolio" : "Switch to KRUNAL_OS"}
+          aria-label={mode === "cli" ? "Switch to graphical portfolio" : "Switch to iKG OS"}
         >
           <LayoutGrid className="size-3.5 text-green/90" strokeWidth={1.9} aria-hidden="true" />
           <span>{mode === "cli" ? "GUI" : "OS"}</span>

@@ -37,7 +37,7 @@ export function Projects() {
       <section
         id="projects"
         ref={emptyRef}
-        className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-20 md:px-8 md:py-24"
+        className="mx-auto max-w-[1140px] scroll-mt-24 px-5 py-16 md:px-8 md:py-20"
       >
         <div
           data-projects-reveal
@@ -47,7 +47,7 @@ export function Projects() {
         </div>
         <h2
           data-projects-reveal
-          className="mb-8 font-display text-[clamp(30px,4.5vw,46px)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink"
+          className="mb-7 font-display text-[clamp(24px,2.8vw,32px)] leading-[1.15] font-medium tracking-[-0.025em] text-ink"
         >
           Selected <span className="text-green">work</span>
         </h2>
@@ -76,7 +76,7 @@ export function Projects() {
             className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-5 py-2.5 font-mono text-xs text-ink transition-colors hover:border-green/50 hover:text-green-bright"
           >
             <Monitor className="size-3.5 text-green" strokeWidth={2} aria-hidden="true" />
-            <span>Open KRUNAL_OS</span>
+            <span>Open iKG OS</span>
           </button>
         </div>
       </section>

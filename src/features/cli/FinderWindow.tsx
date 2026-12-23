@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Award,
   Briefcase,
@@ -37,6 +37,7 @@ import {
 } from "./finderData";
 
 interface FinderWindowProps {
+  windowRef?: React.RefObject<HTMLDivElement | null>;
   profile: Profile;
   folderId: FinderFolderId;
   selectedItemId: string | null;
@@ -138,6 +139,7 @@ function ItemGlyph({ kind, size = "md" }: { kind: FinderItemKind; size?: "sm" | 
 }
 
 export function FinderWindow({
+  windowRef,
   profile,
   folderId,
   selectedItemId,
@@ -160,8 +162,21 @@ export function FinderWindow({
   const { addToast } = useToast();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [query, setQuery] = useState("");
+  const [showHidden, setShowHidden] = useState(false);
   const [navStack, setNavStack] = useState<FinderFolderId[]>([folderId]);
   const [navIndex, setNavIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "." || e.key === ">")) {
+        e.preventDefault();
+        setShowHidden((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFocused]);
 
   const folders = useMemo(() => buildFinderFolders(profile), [profile]);
   const activeFolder = folders[folderId];
@@ -176,7 +191,11 @@ export function FinderWindow({
 
   const trimmedQuery = query.trim().toLowerCase();
   const displayedItems: FinderItem[] = useMemo(() => {
-    if (!trimmedQuery) return activeFolder.items;
+    if (!trimmedQuery) {
+      return activeFolder.items.filter(
+        (item) => showHidden || !item.hidden || item.id === selectedItemId
+      );
+    }
     return allFiles.filter(
       (item) =>
         item.name.toLowerCase().includes(trimmedQuery) ||
@@ -185,9 +204,10 @@ export function FinderWindow({
         item.subtitle?.toLowerCase().includes(trimmedQuery) ||
         item.body?.toLowerCase().includes(trimmedQuery) ||
         item.bullets?.some((b) => b.toLowerCase().includes(trimmedQuery)) ||
-        item.tags?.some((t) => t.toLowerCase().includes(trimmedQuery))
+        item.tags?.some((t) => t.toLowerCase().includes(trimmedQuery)) ||
+        item.searchKeywords?.some((k) => k.toLowerCase().includes(trimmedQuery))
     );
-  }, [activeFolder.items, allFiles, trimmedQuery]);
+  }, [activeFolder.items, allFiles, trimmedQuery, showHidden, selectedItemId]);
 
   const selectedItem =
     displayedItems.find((item) => item.id === selectedItemId) ??
@@ -242,6 +262,7 @@ export function FinderWindow({
 
   return (
     <div
+      ref={windowRef}
       onMouseDown={onFocus}
       style={dragStyle}
       role="dialog"
@@ -339,7 +360,7 @@ export function FinderWindow({
             className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
           >
             <TerminalIcon className="size-4 shrink-0 text-green/80" strokeWidth={1.85} aria-hidden="true" />
-            <span className="truncate">krunal_os</span>
+            <span className="truncate">iKG OS</span>
           </button>
           <button
             type="button"
@@ -510,7 +531,7 @@ export function FinderWindow({
                         isSelected
                           ? "border-green/45 bg-green/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                           : "border-transparent hover:bg-white/[0.06]"
-                      }`}
+                      } ${item.hidden ? "opacity-75" : ""}`}
                     >
                       <ItemGlyph kind={item.kind} />
                       <div className="w-full min-w-0">
@@ -544,7 +565,7 @@ export function FinderWindow({
                         isSelected
                           ? "bg-green/15 text-ink"
                           : "text-ink/90 hover:bg-white/[0.06]"
-                      }`}
+                      } ${item.hidden ? "opacity-75" : ""}`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <ItemGlyph kind={item.kind} size="sm" />
@@ -579,7 +600,7 @@ export function FinderWindow({
               </div>
 
               <div className="space-y-3 border-t border-white/[0.08] pt-3 text-[12px] leading-[1.6] text-ink-muted">
-                {selectedItem.body && <p>{selectedItem.body}</p>}
+                {selectedItem.body && <p className="whitespace-pre-line">{selectedItem.body}</p>}
 
                 {selectedItem.bullets && (
                   <ul className="space-y-1.5">
@@ -682,7 +703,7 @@ export function FinderWindow({
               onClick={() => navigateTo("home", null)}
               className="cursor-pointer rounded px-1 hover:bg-white/[0.08] hover:text-ink"
             >
-              krunal_os
+              iKG OS
             </button>
             {folderId !== "home" && !trimmedQuery && (
               <>

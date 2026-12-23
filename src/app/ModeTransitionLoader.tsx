@@ -200,7 +200,7 @@ export function ModeTransitionLoader({ targetMode, phase }: ModeTransitionLoader
       aria-label={
         targetMode === "gui"
           ? "Switching to graphical portfolio"
-          : "Switching to KRUNAL_OS"
+          : "Switching to iKG OS"
       }
       className={`fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#050805]/94 px-6 backdrop-blur-xl select-none ${
         phase === "out"
@@ -230,7 +230,7 @@ export function ModeTransitionLoader({ targetMode, phase }: ModeTransitionLoader
       </div>
 
       <div className="mt-4 font-mono text-[10.5px] tracking-[0.16em] text-ink-dim/75 uppercase">
-        {targetMode === "gui" ? "Opening GUI" : "Opening KRUNAL_OS"}
+        {targetMode === "gui" ? "Opening GUI" : "Opening iKG OS"}
       </div>
     </div>
   );

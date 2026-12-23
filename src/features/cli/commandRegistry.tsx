@@ -8,13 +8,19 @@ import { education } from "../../data/education";
 import { certifications } from "../../data/certifications";
 import { community } from "../../data/community";
 import { projects } from "../../data/projects";
+import { GOOD_NEWS_NOTE, QUIET_VERSES } from "./gospelNotes";
 
 export const aliases: Record<string, string> = {
   me: "whoami",
   work: "experience",
   stack: "skills",
   edu: "education",
-  mail: "contact"
+  mail: "contact",
+  tictactoe: "ttt",
+  "pac-man": "pacman",
+  minesweeper: "mines",
+  lofi: "music",
+  hymns: "music"
 };
 
 export const completableCommands = [
@@ -45,12 +51,24 @@ export const completableCommands = [
   "open finder",
   "open gui",
   "open github",
+  "open linkedin",
   "open instagram",
   "open projects",
   "finder",
   "pwd",
   "date",
   "guitar",
+  "games",
+  "music",
+  "lofi",
+  "snake",
+  "pacman",
+  "2048",
+  "flappy",
+  "mines",
+  "ttt",
+  "memory",
+  "rps",
   "clear",
   "gui",
   "cli",
@@ -93,6 +111,44 @@ const kvRowClass = "my-1 flex flex-col sm:flex-row sm:gap-3";
 const contactBtnClass =
   "min-h-11 cursor-pointer rounded-md border border-green/70 bg-green/5 px-4 py-2 font-mono text-xs text-green transition-all duration-150 hover:bg-green hover:text-bg";
 
+function renderGoodNewsOutput() {
+  return (
+    <div className={outputClass}>
+      <div className={outputHeaderClass}>┌──[ {GOOD_NEWS_NOTE.fileName} · {GOOD_NEWS_NOTE.title.toUpperCase()} ]</div>
+      <div className="space-y-2.5 pl-2 text-ink-muted">
+        {GOOD_NEWS_NOTE.lines.map((line, idx) => (
+          <p key={idx}>{line}</p>
+        ))}
+        <div className="border-l-2 border-green/50 pl-3 text-ink italic">
+          “{GOOD_NEWS_NOTE.verse}”
+          <div className="mt-0.5 text-xs not-italic text-green-bright">
+            — {GOOD_NEWS_NOTE.reference}
+          </div>
+        </div>
+        <div className="pt-1 text-xs text-ink-dim">
+          [*] Type <span className="text-green">stillness</span> to open a quiet gift and Gospel path.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function renderQuietVerse(keyword: string) {
+  const match =
+    QUIET_VERSES.find((v) => v.keywords.includes(keyword)) ?? QUIET_VERSES[0];
+  return (
+    <div className={outputClass}>
+      <div className="border-l-2 border-green/50 pl-3 italic text-ink">
+        “{match.text}”
+      </div>
+      <div className="mt-1 pl-3 text-xs text-green-bright">— {match.reference}</div>
+      <div className="mt-2 pl-3 text-xs text-ink-dim">
+        [*] Quiet file: <span className="text-green">cat {GOOD_NEWS_NOTE.fileName}</span> · Gift: <span className="text-green">stillness</span>
+      </div>
+    </div>
+  );
+}
+
 export function buildCommandRegistry(profile: Profile = resolveProfile()): Command[] {
   const primaryEducation = education[0];
   return [
@@ -101,7 +157,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
       description: "Command directory",
       handler: () => (
         <div className="whitespace-pre-wrap font-mono text-[13px] leading-[1.75] text-ink">
-          <div className="mb-2 text-green-muted">┌──[ <span className="font-semibold text-green-bright">KRUNAL_OS COMMAND DIRECTORY</span> ]</div>
+          <div className="mb-2 text-green-muted">┌──[ <span className="font-semibold text-green-bright">iKG OS COMMAND DIRECTORY</span> ]</div>
           <div className="mt-2 mb-1 text-green">[+] PROFILE</div>
           <div className={helpRowClass}><span className={helpCmdClass}>whoami</span> <span>Display professional identity <span className="text-ink-dim">(alias: me)</span></span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>about</span> <span>Read developer profile</span></div>
@@ -116,7 +172,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
           <div className={helpRowClass}><span className={helpCmdClass}>help</span> <span>Show command directory</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>clear</span> <span>Clear terminal output</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>gui</span> <span>Switch to graphical portfolio</span></div>
-          <div className={helpRowClass}><span className={helpCmdClass}>cli</span> <span>Return to KRUNAL_OS</span></div>
+          <div className={helpRowClass}><span className={helpCmdClass}>cli</span> <span>Return to iKG OS</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>contact</span> <span>Display contact options <span className="text-ink-dim">(alias: mail)</span></span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>socials</span> <span>Display professional links</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>resume</span> <span>Open resume when configured</span></div>
@@ -124,9 +180,11 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
           <div className="mt-2.5 mb-1 text-green">[+] SHELL &amp; EXTRAS</div>
           <div className={helpRowClass}><span className={helpCmdClass}>ls</span> <span>List virtual portfolio files</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>cat &lt;file&gt;</span> <span>Read a file (e.g. cat about.md)</span></div>
-          <div className={helpRowClass}><span className={helpCmdClass}>open &lt;target&gt;</span> <span>Open finder, projects, gui, github, instagram</span></div>
+          <div className={helpRowClass}><span className={helpCmdClass}>open &lt;target&gt;</span> <span>Open finder, projects, gui, linkedin, github, instagram</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>pwd / date</span> <span>Print current path or local time</span></div>
           <div className={helpRowClass}><span className={helpCmdClass}>guitar</span> <span>Show a quick chord chart</span></div>
+          <div className={helpRowClass}><span className={helpCmdClass}>games</span> <span>Open Arcade (snake, pacman, 2048, flappy, mines, ttt, memory, rps)</span></div>
+          <div className={helpRowClass}><span className={helpCmdClass}>music</span> <span>Open Lo-Fi Hymns music player</span></div>
           <div className="mt-3 text-xs text-ink-dim">└─ [*] TIP: Press Cmd/Ctrl+K for Spotlight, or Tab to autocomplete.</div>
         </div>
       )
@@ -372,28 +430,38 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
     {
       name: "ls",
       description: "List virtual portfolio files",
-      handler: () => (
-        <div className={outputClass}>
-          <div className={outputHeaderClass}>┌──[ /home/guest/krunal_os ]</div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1 pl-2 sm:grid-cols-3">
-            <span className="text-green-bright">profile/</span>
-            <span className="text-green-bright">experience/</span>
-            <span className="text-green-bright">skills/</span>
-            <span className="text-green-bright">projects/</span>
-            <span className="text-green-bright">education/</span>
-            <span className="text-green-bright">certifications/</span>
-            <span className="text-green-bright">community/</span>
-            <span className="text-ink">about.md</span>
-            <span className="text-ink">whoami.json</span>
-            <span className="text-ink">contact.vcf</span>
-            <span className="text-ink">skills.txt</span>
-            <span className="text-ink">experience.md</span>
+      handler: (_addToast, args = []) => {
+        const showHidden = args.some(
+          (arg) => arg === "-a" || arg === "-la" || arg === "-al" || arg === "--all"
+        );
+        return (
+          <div className={outputClass}>
+            <div className={outputHeaderClass}>┌──[ /home/guest/ikg_os ]</div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-1 pl-2 sm:grid-cols-3">
+              <span className="text-green-bright">profile/</span>
+              <span className="text-green-bright">experience/</span>
+              <span className="text-green-bright">skills/</span>
+              <span className="text-green-bright">projects/</span>
+              <span className="text-green-bright">education/</span>
+              <span className="text-green-bright">certifications/</span>
+              <span className="text-green-bright">community/</span>
+              <span className="text-ink">about.md</span>
+              <span className="text-ink">whoami.json</span>
+              <span className="text-ink">contact.vcf</span>
+              <span className="text-ink">skills.txt</span>
+              <span className="text-ink">experience.md</span>
+              {showHidden && <span className="text-green-bright/80">{GOOD_NEWS_NOTE.fileName}</span>}
+            </div>
+            <div className="mt-2.5 text-xs text-ink-dim">
+              [*] Try:{" "}
+              <span className="text-green">
+                {showHidden ? `cat ${GOOD_NEWS_NOTE.fileName}` : "cat about.md"}
+              </span>{" "}
+              or <span className="text-green">cat skills.txt</span>
+            </div>
           </div>
-          <div className="mt-2.5 text-xs text-ink-dim">
-            [*] Try: <span className="text-green">cat about.md</span> or <span className="text-green">cat skills.txt</span>
-          </div>
-        </div>
-      )
+        );
+      }
     },
     {
       name: "cat",
@@ -429,6 +497,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
                     education: primaryEducation
                       ? `${primaryEducation.degree} — ${primaryEducation.institution}`
                       : undefined,
+                    linkedin: profile.linkedinUrl || undefined,
                     github: profile.githubUrl || undefined,
                     instagram: profile.instagramUrl || undefined
                   },
@@ -446,6 +515,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
                   `TITLE:${profile.role}`,
                   `EMAIL:${profile.email}`,
                   profile.showPhone && profile.phone ? `TEL:${profile.phone}` : null,
+                  profile.linkedinUrl ? `URL;TYPE=LinkedIn:${profile.linkedinUrl}` : null,
                   profile.githubUrl ? `URL;TYPE=GitHub:${profile.githubUrl}` : null,
                   profile.instagramUrl ? `URL;TYPE=Instagram:${profile.instagramUrl}` : null,
                   "END:VCARD"
@@ -524,6 +594,8 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
                 )}
               </div>
             );
+          case GOOD_NEWS_NOTE.fileName:
+            return renderGoodNewsOutput();
           default:
             return (
               <div className="text-error">
@@ -581,7 +653,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
     {
       name: "pwd",
       description: "Print working directory",
-      handler: () => <div className={outputClass}>/home/guest/krunal_os</div>
+      handler: () => <div className={outputClass}>/home/guest/ikg_os</div>
     },
     {
       name: "date",
@@ -611,6 +683,124 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
       )
     },
     {
+      name: "good-news",
+      description: "Read a quiet note",
+      handler: () => renderGoodNewsOutput()
+    },
+    {
+      name: "sdg",
+      description: "Soli Deo Gloria",
+      handler: () => (
+        <div className={outputClass}>
+          <div className={outputHeaderClass}>Soli Deo Gloria</div>
+          <div className="pl-2 text-ink-muted">To God alone be the glory.</div>
+          <div className="mt-2 pl-2 text-xs text-ink-dim">
+            [*] <span className="text-green">cat {GOOD_NEWS_NOTE.fileName}</span>
+          </div>
+        </div>
+      )
+    },
+    {
+      name: "grace",
+      description: "Quiet note on grace",
+      handler: () => renderQuietVerse("grace")
+    },
+    {
+      name: "hope",
+      description: "Quiet note on hope",
+      handler: () => renderQuietVerse("hope")
+    },
+    {
+      name: "peace",
+      description: "Quiet note on peace",
+      handler: () => renderQuietVerse("peace")
+    },
+    {
+      name: "truth",
+      description: "Quiet note on truth",
+      handler: () => renderQuietVerse("truth")
+    },
+    {
+      name: "light",
+      description: "Quiet note on light",
+      handler: () => renderQuietVerse("light")
+    },
+    {
+      name: "gospel",
+      description: "Read a quiet note",
+      handler: () => renderGoodNewsOutput()
+    },
+    {
+      name: "stillness",
+      description: "Open Stillness — Book of Encouragement",
+      handler: () => null
+    },
+    {
+      name: "book",
+      description: "Open Stillness — Book of Encouragement",
+      handler: () => null
+    },
+    {
+      name: "purpose",
+      description: "Open Stillness — Book of Encouragement",
+      handler: () => null
+    },
+    {
+      name: "games",
+      description: "Open iKG OS Arcade",
+      handler: () => null
+    },
+    {
+      name: "music",
+      description: "Open Lo-Fi Hymns music player",
+      handler: () => null
+    },
+    {
+      name: "play",
+      description: "Launch an arcade game",
+      handler: () => null
+    },
+    {
+      name: "snake",
+      description: "Play Snake",
+      handler: () => null
+    },
+    {
+      name: "pacman",
+      description: "Play Pac-Man",
+      handler: () => null
+    },
+    {
+      name: "flappy",
+      description: "Play Flappy Pixel",
+      handler: () => null
+    },
+    {
+      name: "mines",
+      description: "Play Minesweeper",
+      handler: () => null
+    },
+    {
+      name: "rps",
+      description: "Play Rock Paper Scissors",
+      handler: () => null
+    },
+    {
+      name: "2048",
+      description: "Play 2048",
+      handler: () => null
+    },
+    {
+      name: "ttt",
+      description: "Play Tic-Tac-Toe",
+      handler: () => null
+    },
+    {
+      name: "memory",
+      description: "Play Memory Match",
+      handler: () => null
+    },
+    {
       name: "clear",
       description: "Clear terminal output",
       handler: () => null
@@ -627,7 +817,7 @@ export function buildCommandRegistry(profile: Profile = resolveProfile()): Comma
     },
     {
       name: "cli",
-      description: "Return to KRUNAL_OS",
+      description: "Return to iKG OS",
       handler: () => null
     }
   ];
@@ -638,6 +828,12 @@ export function resolveCommand(name: string, args: string[], registry: Command[]
   if (!normalized) return null;
   if (normalized === "sudo" && args[0]?.toLowerCase() === "hire-me") {
     return registry.find((c) => c.name === "hire-me") ?? null;
+  }
+  if (normalized === "good" && args[0]?.toLowerCase() === "news") {
+    return registry.find((c) => c.name === "good-news") ?? null;
+  }
+  if (normalized === "john" && args[0]?.replace(/\s+/g, "") === "3:16") {
+    return registry.find((c) => c.name === "good-news") ?? null;
   }
   const direct = registry.find((c) => c.name === normalized);
   if (direct) return direct;

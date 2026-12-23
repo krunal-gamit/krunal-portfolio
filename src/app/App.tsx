@@ -44,12 +44,12 @@ function AppInner() {
     }
     previousModeRef.current = mode;
     setModeAnnouncement(
-      mode === "cli" ? "Switched to KRUNAL_OS" : "Switched to graphical portfolio"
+      mode === "cli" ? "Switched to iKG OS" : "Switched to graphical portfolio"
     );
   }, [mode]);
 
   return (
-    <div className="min-h-screen">
+    <div className={mode === "cli" ? "h-dvh overflow-hidden" : "min-h-screen"}>
       <a
         className="absolute left-4 -top-12 z-[80] bg-green px-4 py-2.5 font-mono text-[13px] text-bg focus:top-4 focus:text-bg"
         href="#main-content"

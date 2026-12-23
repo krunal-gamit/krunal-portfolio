@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Menu, Monitor, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Briefcase,
+  GraduationCap,
+  Menu,
+  Monitor,
+  Music2,
+  X
+} from "lucide-react";
 import { useApp } from "../../app/AppProvider";
+import { experience } from "../../data/experience";
+import { education } from "../../data/education";
 import { skills } from "../../data/skills";
 import { gsap, ScrollTrigger } from "./gsapSetup";
 import { About } from "./sections/About";
@@ -31,22 +44,88 @@ export function GuiPortfolio() {
 
   const allSkills = skills.flatMap((group) => group.items);
   const marqueeItems = [...allSkills, ...allSkills];
+  const currentJob = experience[0];
+  const primaryEducation = education[0];
+  const featuredStack = [
+    "React.js",
+    "Next.js",
+    "JavaScript",
+    "Node.js",
+    "PostgreSQL",
+    "MongoDB"
+  ];
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root || reducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Hero motion-graphics entrance timeline
+      // Minimal hero entrance timeline
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from("[data-hero-eyebrow]", { y: 14, opacity: 0, duration: 0.5 })
+      tl.from("[data-hero-eyebrow]", { y: 10, opacity: 0, duration: 0.45 })
         .from(
           "[data-hero-line]",
-          { yPercent: 105, opacity: 0, duration: 0.72, stagger: 0.1 },
-          "-=0.28"
+          { yPercent: 100, opacity: 0, duration: 0.62, stagger: 0.08 },
+          "-=0.22"
         )
-        .from("[data-hero-lead]", { y: 18, opacity: 0, duration: 0.55 }, "-=0.4")
-        .from("[data-hero-cta]", { y: 14, opacity: 0, duration: 0.45, stagger: 0.08 }, "-=0.35");
+        .from("[data-hero-lead]", { y: 12, opacity: 0, duration: 0.48 }, "-=0.32")
+        .from("[data-hero-cta]", { y: 10, opacity: 0, duration: 0.4, stagger: 0.06 }, "-=0.28")
+        .from("[data-hero-panel]", { y: 16, opacity: 0, duration: 0.58 }, "-=0.42");
+
+      // Subtle scrubbed scroll parallax on the hero
+      gsap.to("[data-hero-content]", {
+        y: -28,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4
+        }
+      });
+      gsap.to("[data-hero-panel]", {
+        y: 22,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4
+        }
+      });
+
+      // Scroll-drawn hairline dividers & subtle reveal blocks
+      gsap.utils.toArray<HTMLElement>("[data-scroll-line]").forEach((line) => {
+        gsap.fromTo(
+          line,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: line,
+              start: "top 92%",
+              end: "top 58%",
+              scrub: 0.35
+            }
+          }
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-scroll-fade]").forEach((block) => {
+        gsap.from(block, {
+          y: 16,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: block,
+            start: "top 90%",
+            once: true
+          }
+        });
+      });
 
       // Subtle slow ambient glow drift
       gsap.to("[data-ambient-orb]", {
@@ -164,13 +243,13 @@ export function GuiPortfolio() {
 
       {/* Floating modern pill header */}
       <header className="sticky top-0 z-40 px-4 pt-3 pb-2 md:px-6 md:pt-4">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 rounded-full border border-white/[0.09] bg-[#090e0a]/75 px-4 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-150 md:px-5">
+        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 rounded-full border border-white/[0.09] bg-[#090e0a]/75 px-4 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-150 md:px-5">
           <a
             href="#hero"
             className="flex items-center gap-2 font-display text-sm font-semibold tracking-[-0.01em] text-ink hover:text-green-bright"
           >
-            <span className="flex size-7 items-center justify-center rounded-full border border-green/35 bg-green/10 font-pixel text-lg leading-none text-green">
-              KG
+            <span className="flex h-7 min-w-7 items-center justify-center rounded-full border border-green/35 bg-green/10 px-2 font-pixel text-[17px] leading-none text-green">
+              iKG
             </span>
             <span className="hidden sm:inline">{profile.name}</span>
           </a>
@@ -207,7 +286,7 @@ export function GuiPortfolio() {
                 setMobileMenuOpen(false);
                 setMode("cli");
               }}
-              aria-label="Switch to KRUNAL_OS"
+              aria-label="Switch to iKG OS"
               className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-green/35 bg-green/10 px-4 py-2 font-mono text-xs font-medium text-green-bright transition-colors duration-150 hover:border-green hover:bg-green hover:text-bg md:mt-0 md:ml-2 md:min-h-8 md:px-3.5 md:py-1.5"
             >
               <Monitor className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -233,78 +312,205 @@ export function GuiPortfolio() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="relative z-10 flex-1">
-        {/* Editorial Hero with clipped GSAP line reveal */}
+        {/* Minimal two-column editorial Hero with subtle scroll parallax */}
         <section
           id="hero"
-          className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-20 pb-16 md:px-8 md:pt-28 md:pb-24"
+          className="mx-auto max-w-[1140px] scroll-mt-24 px-5 pt-16 pb-16 md:px-8 md:pt-24 md:pb-24"
         >
-          <div className="flex flex-col items-start gap-7">
-            {profile.photoUrl ? (
-              <img
-                data-hero-eyebrow
-                className="size-24 rounded-2xl border border-white/15 object-cover shadow-2xl md:size-28"
-                src={profile.photoUrl}
-                alt={profile.name}
-              />
-            ) : null}
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div data-hero-content className="flex flex-col items-start gap-5 lg:col-span-7">
+              {profile.photoUrl ? (
+                <img
+                  data-hero-eyebrow
+                  className="size-16 rounded-xl border border-white/12 object-cover md:size-20"
+                  src={profile.photoUrl}
+                  alt={profile.name}
+                />
+              ) : null}
 
-            <div
-              data-hero-eyebrow
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11.5px] tracking-[0.06em] text-ink-muted"
-            >
-              <span
-                className="size-1.5 rounded-full bg-green shadow-[0_0_8px_rgba(139,255,0,0.85)]"
-                aria-hidden="true"
-              />
-              <span>{profile.role}</span>
-              <span className="text-white/20" aria-hidden="true">·</span>
-              <span className="text-green-bright/90">{profile.focus.join(" & ")}</span>
+              <div
+                data-hero-eyebrow
+                className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-ink-dim uppercase"
+              >
+                <span
+                  className="size-1.5 rounded-full bg-green"
+                  aria-hidden="true"
+                />
+                <span>{profile.role}</span>
+                {currentJob ? (
+                  <>
+                    <span className="text-white/20" aria-hidden="true">/</span>
+                    <span className="text-ink-muted">
+                      {currentJob.organization}, {currentJob.location}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+
+              <h1 className="max-w-[540px] font-display text-[clamp(28px,3.8vw,44px)] leading-[1.14] font-medium tracking-[-0.025em] text-ink">
+                <span className="block overflow-hidden pb-0.5">
+                  <span data-hero-line className="block">
+                    Hi, I&apos;m Krunal — I build
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-0.5">
+                  <span data-hero-line className="block">
+                    <span className="text-green">clean, thoughtful</span> web apps.
+                  </span>
+                </span>
+              </h1>
+
+              <p
+                data-hero-lead
+                className="max-w-[490px] font-body text-[clamp(14.5px,1.4vw,16px)] leading-[1.7] text-ink-muted"
+              >
+                Frontend-focused software developer working with React.js, Next.js,
+                and Node.js — turning design and backend ideas into calm,
+                responsive interfaces.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  data-hero-cta
+                  type="button"
+                  onClick={() => scrollToSection("experience")}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-green px-5 py-2 font-display text-[13.5px] font-semibold text-bg transition-colors duration-150 hover:bg-green-bright"
+                >
+                  <span>Experience</span>
+                  <ArrowDown className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                </button>
+                <button
+                  data-hero-cta
+                  type="button"
+                  onClick={() => setMode("cli")}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.025] px-5 py-2 font-display text-[13.5px] font-medium text-ink transition-colors duration-150 hover:border-green/45 hover:text-green-bright"
+                >
+                  <Monitor className="size-3.5 text-green" strokeWidth={2} aria-hidden="true" />
+                  <span>iKG OS</span>
+                </button>
+                <button
+                  data-hero-cta
+                  type="button"
+                  onClick={() => scrollToSection("contact")}
+                  className="inline-flex min-h-10 items-center gap-1 px-2.5 py-2 font-display text-[13.5px] text-ink-muted transition-colors duration-150 hover:text-green-bright"
+                >
+                  <span>Contact</span>
+                  <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+
+              {(profile.linkedinUrl || profile.githubUrl || profile.instagramUrl) && (
+                <div
+                  data-hero-cta
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-mono text-[11.5px] text-ink-dim"
+                >
+                  {profile.linkedinUrl && (
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-dim transition-colors hover:text-green-bright"
+                    >
+                      <span>LinkedIn</span>
+                      <ArrowUpRight className="size-3" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  )}
+                  {profile.githubUrl && (
+                    <a
+                      href={profile.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-dim transition-colors hover:text-green-bright"
+                    >
+                      <span>GitHub</span>
+                      <ArrowUpRight className="size-3" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  )}
+                  {profile.instagramUrl && (
+                    <a
+                      href={profile.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-dim transition-colors hover:text-green-bright"
+                    >
+                      <span>Instagram</span>
+                      <ArrowUpRight className="size-3" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
-            <h1 className="max-w-[900px] font-display text-[clamp(42px,8vw,86px)] leading-[1.03] font-semibold tracking-[-0.035em] text-ink">
-              <span className="block overflow-hidden pb-1">
-                <span data-hero-line className="block">
-                  Building thoughtful
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-1">
-                <span data-hero-line className="block">
-                  <span className="text-green">digital</span> experiences.
-                </span>
-              </span>
-            </h1>
+            {/* Minimal hairline profile summary card */}
+            <div data-hero-panel className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090e0a]/75 backdrop-blur-sm">
+                <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 font-mono text-[10.5px] text-ink-dim">
+                  <span>ikg_profile.json</span>
+                  <span className="flex items-center gap-1.5 text-green/90">
+                    <span className="size-1.5 rounded-full bg-green" aria-hidden="true" />
+                    <span>2022–Present</span>
+                  </span>
+                </div>
 
-            <p
-              data-hero-lead
-              className="max-w-[600px] font-body text-[clamp(16px,2vw,19px)] leading-[1.7] text-ink-muted"
-            >
-              Computer Science &amp; Engineering graduate from Nirma University
-              crafting clean, responsive web applications across React.js,
-              Next.js, and modern full-stack tooling.
-            </p>
+                <div className="divide-y divide-white/[0.06] px-5">
+                  {currentJob && (
+                    <div className="flex items-center gap-3 py-3.5">
+                      <Briefcase className="size-4 shrink-0 text-green/80" strokeWidth={1.75} aria-hidden="true" />
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] tracking-[0.1em] text-ink-dim uppercase">
+                          Currently
+                        </div>
+                        <div className="text-[13.5px] font-medium text-ink">
+                          {currentJob.role} · {currentJob.organization}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                data-hero-cta
-                type="button"
-                onClick={() => scrollToSection("experience")}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-green px-6 py-3 font-display text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-green-bright"
-              >
-                <span>Explore experience</span>
-                <ArrowDown className="size-4" strokeWidth={2.2} aria-hidden="true" />
-              </button>
-              <button
-                data-hero-cta
-                type="button"
-                onClick={() => setMode("cli")}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-6 py-3 font-display text-[15px] font-medium text-ink transition-colors duration-150 hover:border-green/50 hover:bg-green/10 hover:text-green-bright"
-              >
-                <Monitor className="size-4 text-green" strokeWidth={2} aria-hidden="true" />
-                <span>Open KRUNAL_OS</span>
-              </button>
+                  {primaryEducation && (
+                    <div className="flex items-center gap-3 py-3.5">
+                      <GraduationCap className="size-4 shrink-0 text-ink-dim" strokeWidth={1.75} aria-hidden="true" />
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] tracking-[0.1em] text-ink-dim uppercase">
+                          Education
+                        </div>
+                        <div className="text-[13.5px] font-medium text-ink">
+                          {primaryEducation.institution} · {primaryEducation.degree}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3 py-3.5">
+                    <Music2 className="size-4 shrink-0 text-warning/80" strokeWidth={1.75} aria-hidden="true" />
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] tracking-[0.1em] text-ink-dim uppercase">
+                        Focus
+                      </div>
+                      <div className="text-[13px] text-ink-muted">
+                        {featuredStack.join(" · ")}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setMode("cli")}
+                  className="flex w-full cursor-pointer items-center justify-between border-t border-white/[0.06] bg-white/[0.02] px-5 py-3 text-left font-mono text-[11.5px] text-green-bright/90 transition-colors hover:bg-green/[0.08]"
+                >
+                  <span>Explore interactive iKG OS</span>
+                  <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </section>
+
+        {/* Scroll-drawn hairline separator */}
+        <div className="mx-auto max-w-[1140px] px-5 md:px-8" aria-hidden="true">
+          <div data-scroll-line className="h-px w-full origin-left bg-gradient-to-r from-green/45 via-white/[0.12] to-transparent" />
+        </div>
 
         {/* Subtle horizontal tech marquee */}
         <div
@@ -337,10 +543,10 @@ export function GuiPortfolio() {
       </main>
 
       {/* Minimal editorial footer */}
-      <footer className="relative z-10 border-t border-white/[0.07] px-5 py-10 md:px-8">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-4 sm:flex-row">
+      <footer data-scroll-fade className="relative z-10 border-t border-white/[0.07] px-5 py-10 md:px-8">
+        <div className="mx-auto flex max-w-[1140px] flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-3">
-            <span className="font-pixel text-2xl leading-none text-green">KG</span>
+            <span className="font-pixel text-2xl leading-none text-green">iKG</span>
             <span className="font-mono text-[12px] text-ink-dim">
               &copy; {currentYear} {profile.name}
             </span>
@@ -380,7 +586,7 @@ export function GuiPortfolio() {
             <button
               type="button"
               onClick={() => setMode("cli")}
-              aria-label="Switch to KRUNAL_OS"
+              aria-label="Switch to iKG OS"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-ink-muted transition-colors hover:border-green/50 hover:text-green-bright"
             >
               <Monitor className="size-3.5 text-green" strokeWidth={2} aria-hidden="true" />

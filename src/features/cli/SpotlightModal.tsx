@@ -11,6 +11,8 @@ import type { Profile } from "../../types/portfolio";
 import { useToast } from "../../app/AppProvider";
 import { copyTextToClipboard } from "../../utils/clipboard";
 import { buildFinderFolders, type FinderFolderId } from "./finderData";
+import { GOOD_NEWS_NOTE } from "./gospelNotes";
+import type { GameId } from "./games/GamesPortal";
 
 interface SpotlightAction {
   id: string;
@@ -18,6 +20,8 @@ interface SpotlightAction {
   title: string;
   subtitle: string;
   icon: "terminal" | "finder" | "gui" | "copy" | "link";
+  hidden?: boolean;
+  keywords?: string[];
   run: () => void;
 }
 
@@ -28,6 +32,9 @@ interface SpotlightModalProps {
   onOpenFinder: (folder: FinderFolderId, selectedId?: string | null) => void;
   onOpenGui: () => void;
   onNewSession: () => void;
+  onOpenStillness: () => void;
+  onOpenGames: (game?: GameId | null) => void;
+  onOpenMusic: () => void;
 }
 
 const SPOTLIGHT_COMMANDS = [
@@ -54,7 +61,10 @@ export function SpotlightModal({
   onRunCommand,
   onOpenFinder,
   onOpenGui,
-  onNewSession
+  onNewSession,
+  onOpenStillness,
+  onOpenGames,
+  onOpenMusic
 }: SpotlightModalProps) {
   const { addToast } = useToast();
   const [query, setQuery] = useState("");
@@ -73,7 +83,7 @@ export function SpotlightModal({
         id: "act-gui",
         group: "Actions",
         title: "Open Graphical Portfolio (GUI)",
-        subtitle: "Switch from KRUNAL_OS to the modern web portfolio",
+        subtitle: "Switch from iKG OS to the modern web portfolio",
         icon: "gui",
         run: onOpenGui
       },
@@ -89,7 +99,7 @@ export function SpotlightModal({
         id: "act-new-session",
         group: "Actions",
         title: "New Terminal Session",
-        subtitle: "Clear output and start fresh in KRUNAL_OS",
+        subtitle: "Clear output and start fresh in iKG OS",
         icon: "terminal",
         run: onNewSession
       },
@@ -110,6 +120,16 @@ export function SpotlightModal({
       }
     ];
 
+    if (profile.linkedinUrl) {
+      list.push({
+        id: "act-linkedin",
+        group: "Actions",
+        title: "Open LinkedIn (krunal-gamit)",
+        subtitle: profile.linkedinUrl,
+        icon: "link",
+        run: () => window.open(profile.linkedinUrl, "_blank", "noopener,noreferrer")
+      });
+    }
     if (profile.githubUrl) {
       list.push({
         id: "act-github",
@@ -152,23 +172,188 @@ export function SpotlightModal({
             title: item.name,
             subtitle: `${folder.label} · ${item.meta}`,
             icon: "finder",
+            hidden: item.hidden,
+            keywords: item.searchKeywords,
             run: () => onOpenFinder(folder.id, item.id)
           });
         });
       });
 
+    list.push({
+      id: "act-music",
+      group: "Actions",
+      title: "Open Lo-Fi Hymns Music Player",
+      subtitle: "Calm Christian lo-fi hymns with vinyl & rain ambience",
+      icon: "link",
+      keywords: ["music", "lofi", "lo-fi", "hymns", "songs", "audio", "radio", "amazing grace", "worship", "peace"],
+      run: onOpenMusic
+    });
+
+    list.push(
+      {
+        id: "act-games",
+        group: "Actions",
+        title: "Open Arcade Games",
+        subtitle: "Play Snake, Pac-Man, 2048, Flappy, Minesweeper & more",
+        icon: "link",
+        keywords: ["games", "game", "arcade", "play", "snake", "pacman", "pac-man", "2048", "flappy", "mines", "minesweeper", "tic tac toe", "ttt", "memory", "rps", "rock paper scissors"],
+        run: () => onOpenGames(null)
+      },
+      {
+        id: "act-game-pacman",
+        group: "Actions",
+        title: "Play Pac-Man",
+        subtitle: "Neon maze arcade with ghosts, pellets & tunnel",
+        icon: "link",
+        hidden: true,
+        keywords: ["pacman", "pac-man", "maze", "ghost", "game"],
+        run: () => onOpenGames("pacman")
+      },
+      {
+        id: "act-game-flappy",
+        group: "Actions",
+        title: "Play Flappy Pixel",
+        subtitle: "One-tap pipe-dodging arcade flight",
+        icon: "link",
+        hidden: true,
+        keywords: ["flappy", "bird", "jump", "game"],
+        run: () => onOpenGames("flappy")
+      },
+      {
+        id: "act-game-mines",
+        group: "Actions",
+        title: "Play Minesweeper",
+        subtitle: "8×8 logic grid with safe first tap",
+        icon: "link",
+        hidden: true,
+        keywords: ["mines", "minesweeper", "bomb", "puzzle", "game"],
+        run: () => onOpenGames("mines")
+      },
+      {
+        id: "act-game-rps",
+        group: "Actions",
+        title: "Play Rock Paper Scissors",
+        subtitle: "Quick streak challenge vs CPU",
+        icon: "link",
+        hidden: true,
+        keywords: ["rps", "rock paper scissors", "game"],
+        run: () => onOpenGames("rps")
+      },
+      {
+        id: "act-game-snake",
+        group: "Actions",
+        title: "Play Snake",
+        subtitle: "Classic phosphor-green arcade game",
+        icon: "link",
+        hidden: true,
+        keywords: ["snake", "arcade", "game"],
+        run: () => onOpenGames("snake")
+      },
+      {
+        id: "act-game-2048",
+        group: "Actions",
+        title: "Play 2048",
+        subtitle: "Sliding tile number puzzle",
+        icon: "link",
+        hidden: true,
+        keywords: ["2048", "puzzle", "game"],
+        run: () => onOpenGames("2048")
+      },
+      {
+        id: "act-game-ttt",
+        group: "Actions",
+        title: "Play Tic-Tac-Toe",
+        subtitle: "Play vs CPU or 2 players locally",
+        icon: "link",
+        hidden: true,
+        keywords: ["tic tac toe", "ttt", "xo", "game"],
+        run: () => onOpenGames("ttt")
+      },
+      {
+        id: "act-game-memory",
+        group: "Actions",
+        title: "Play Memory Match",
+        subtitle: "Match 8 pairs of iKG OS icons",
+        icon: "link",
+        hidden: true,
+        keywords: ["memory", "match", "cards", "game"],
+        run: () => onOpenGames("memory")
+      }
+    );
+
+    list.push({
+      id: "quiet-good-news",
+      group: "Commands",
+      title: `cat ${GOOD_NEWS_NOTE.fileName}`,
+      subtitle: `${GOOD_NEWS_NOTE.title} · ${GOOD_NEWS_NOTE.reference}`,
+      icon: "terminal",
+      hidden: true,
+      keywords: ["good news", "gospel", "grace", "hope", "peace", "truth", "light", "jesus", "john 3:16", "sdg", "meaning"],
+      run: () => onRunCommand(`cat ${GOOD_NEWS_NOTE.fileName}`)
+    });
+
+    list.push({
+      id: "quiet-stillness-book",
+      group: "Actions",
+      title: "Stillness — A Quiet Gift",
+      subtitle: "A short personal reflection and Gospel path to know Jesus",
+      icon: "link",
+      hidden: true,
+      keywords: [
+        "stillness",
+        "talk",
+        "chat",
+        "book",
+        "bible",
+        "verses",
+        "verse",
+        "encouragement",
+        "purpose",
+        "creator",
+        "anxious",
+        "anxiety",
+        "tired",
+        "burnout",
+        "lost",
+        "lonely",
+        "grief",
+        "sad",
+        "hurt",
+        "doubt",
+        "regret",
+        "forgive",
+        "grateful",
+        "grace",
+        "hope",
+        "peace",
+        "shanti",
+        "dharma",
+        "seva",
+        "hindu",
+        "muslim",
+        "sikh",
+        "jain",
+        "buddhist",
+        "good news",
+        "gospel",
+        "jesus"
+      ],
+      run: onOpenStillness
+    });
+
     return list;
-  }, [profile, onOpenGui, onOpenFinder, onNewSession, onRunCommand, addToast]);
+  }, [profile, onOpenGui, onOpenFinder, onNewSession, onRunCommand, onOpenStillness, onOpenGames, onOpenMusic, addToast]);
 
   const trimmed = query.trim().toLowerCase();
   const filtered = useMemo(() => {
-    if (!trimmed) return allActions.slice(0, 10);
+    if (!trimmed) return allActions.filter((a) => !a.hidden).slice(0, 10);
     return allActions
       .filter(
         (a) =>
           a.title.toLowerCase().includes(trimmed) ||
           a.subtitle.toLowerCase().includes(trimmed) ||
-          a.group.toLowerCase().includes(trimmed)
+          a.group.toLowerCase().includes(trimmed) ||
+          a.keywords?.some((k) => k.toLowerCase().includes(trimmed))
       )
       .slice(0, 12);
   }, [allActions, trimmed]);

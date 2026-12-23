@@ -14,6 +14,7 @@ export function TerminalPrompt({
   ref,
   input,
   setInput,
+  submitCommand,
   handleKeyDown,
   ready
 }: TerminalPromptProps) {
@@ -43,7 +44,7 @@ export function TerminalPrompt({
       {/* Authentic 2-line Kali Linux prompt header */}
       <div className="select-none">
         <span className="text-green-muted">┌──(</span>
-        <span className="font-semibold text-green">guest@krunal_os</span>
+        <span className="font-semibold text-green">guest@ikg_os</span>
         <span className="text-green-muted">)-[</span>
         <span className="font-semibold text-green-bright">~</span>
         <span className="text-green-muted">]</span>
@@ -76,7 +77,16 @@ export function TerminalPrompt({
             ref={inputRef}
             className="absolute inset-0 h-full w-full resize-none overflow-hidden border-none bg-transparent font-mono text-transparent caret-transparent outline-none selection:bg-green/30"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (next.includes("\n")) {
+                const command = next.replace(/[\r\n]+/g, " ").trim();
+                setInput("");
+                if (command) submitCommand(command);
+                return;
+              }
+              setInput(next);
+            }}
             onKeyDown={handleKeyDown}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
@@ -84,6 +94,7 @@ export function TerminalPrompt({
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="none"
+            enterKeyHint="go"
             rows={1}
             aria-label="Terminal command input"
           />

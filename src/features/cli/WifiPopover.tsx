@@ -41,7 +41,7 @@ export function WifiMenu() {
   const others = NETWORKS.filter((n) => n.name !== current.name);
 
   return (
-    <div ref={containerRef} className="relative flex items-center">
+    <div ref={containerRef} className="flex items-center sm:relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -49,7 +49,7 @@ export function WifiMenu() {
         aria-haspopup="menu"
         aria-label={wifiOn ? `Wi-Fi connected to ${activeNetwork}` : "Wi-Fi is off"}
         title={wifiOn ? `Wi-Fi: ${activeNetwork}` : "Wi-Fi Off"}
-        className={`inline-flex h-6 cursor-pointer items-center justify-center rounded px-1.5 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright ${
+        className={`inline-flex h-6 cursor-pointer items-center justify-center rounded px-1 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright sm:px-1.5 ${
           open ? "bg-white/[0.14]" : ""
         }`}
       >
@@ -64,7 +64,7 @@ export function WifiMenu() {
         <div
           role="menu"
           aria-label="Wi-Fi networks"
-          className="animate-mac-open absolute top-8 right-0 z-50 w-[268px] origin-top-right rounded-[18px] border border-white/[0.18] bg-[#0b120e]/90 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none"
+          className="animate-mac-open absolute top-8 right-2 z-50 w-[min(268px,calc(100vw-16px))] origin-top-right rounded-[18px] border border-white/[0.18] bg-[#0b120e]/90 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none sm:right-0 sm:w-[268px]"
         >
           {/* Header + macOS toggle switch */}
           <div className="flex items-center justify-between px-1">

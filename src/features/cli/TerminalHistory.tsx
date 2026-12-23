@@ -27,7 +27,7 @@ export function TerminalHistory({
               <div className="mb-1.5">
                 <div className="select-none">
                   <span className="text-green-muted">┌──(</span>
-                  <span className="font-semibold text-green">guest@krunal_os</span>
+                  <span className="font-semibold text-green">guest@ikg_os</span>
                   <span className="text-green-muted">)-[</span>
                   <span className="font-semibold text-green-bright">~</span>
                   <span className="text-green-muted">]</span>

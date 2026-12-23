@@ -8,6 +8,7 @@ interface CalendarMenuProps {
   use24h: boolean;
   onToggle24h: () => void;
   label: string;
+  compactLabel: string;
 }
 
 interface CalendarCell {
@@ -56,7 +57,7 @@ function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-export function CalendarMenu({ now, use24h, onToggle24h, label }: CalendarMenuProps) {
+export function CalendarMenu({ now, use24h, onToggle24h, label, compactLabel }: CalendarMenuProps) {
   const [open, setOpen] = useState(false);
   const [viewYear, setViewYear] = useState(() => now.getFullYear());
   const [viewMonth, setViewMonth] = useState(() => now.getMonth());
@@ -137,7 +138,7 @@ export function CalendarMenu({ now, use24h, onToggle24h, label }: CalendarMenuPr
   });
 
   return (
-    <div ref={containerRef} className="relative flex items-center">
+    <div ref={containerRef} className="flex items-center sm:relative">
       <button
         type="button"
         onClick={toggleOpen}
@@ -145,18 +146,19 @@ export function CalendarMenu({ now, use24h, onToggle24h, label }: CalendarMenuPr
         aria-haspopup="dialog"
         aria-label="Open calendar"
         title="Open calendar"
-        className={`h-6 w-[162px] cursor-pointer rounded px-2 text-right font-medium whitespace-nowrap tabular-nums text-ink/90 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright ${
+        className={`h-6 w-auto cursor-pointer rounded px-1.5 text-right font-medium whitespace-nowrap tabular-nums text-ink/90 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright sm:w-[162px] sm:px-2 ${
           open ? "bg-white/[0.14]" : ""
         }`}
       >
-        {label}
+        <span className="sm:hidden">{compactLabel}</span>
+        <span className="hidden sm:inline">{label}</span>
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label="Calendar"
-          className="animate-mac-open absolute top-8 right-0 z-50 w-[280px] origin-top-right rounded-[18px] border border-white/[0.18] bg-[#0b120e]/92 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none"
+          className="animate-mac-open absolute top-8 right-2 z-50 w-[min(280px,calc(100vw-16px))] origin-top-right rounded-[18px] border border-white/[0.18] bg-[#0b120e]/92 p-3 font-sans text-ink shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none sm:right-0 sm:w-[280px]"
         >
           {/* Month / year header with prev & next navigation */}
           <div className="mb-2.5 flex items-center justify-between px-1">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AppMode } from "../../types/portfolio";
 import type { FinderFolderId } from "./finderData";
+import type { GameId } from "./games/GamesPortal";
 import { buildCommandRegistry, completableCommands, resolveCommand } from "./commandRegistry";
 import { parseCommand } from "./commandParser";
 import { CommandLoader } from "./CommandLoader";
@@ -24,9 +25,26 @@ const FINDER_FOLDER_ALIASES: Record<string, FinderFolderId> = {
   community: "community"
 };
 
+const GAME_ALIASES: Record<string, GameId> = {
+  snake: "snake",
+  pacman: "pacman",
+  "pac-man": "pacman",
+  "2048": "2048",
+  flappy: "flappy",
+  mines: "mines",
+  minesweeper: "mines",
+  ttt: "ttt",
+  tictactoe: "ttt",
+  memory: "memory",
+  rps: "rps"
+};
+
 export function useTerminal(
   onSwitch: (mode: AppMode) => void,
-  onOpenFinder?: (folder?: FinderFolderId, selectedId?: string | null) => void
+  onOpenFinder?: (folder?: FinderFolderId, selectedId?: string | null) => void,
+  onOpenStillness?: () => void,
+  onOpenGames?: (game?: GameId | null) => void,
+  onOpenMusic?: () => void
 ) {
   const [input, setInput] = useState("");
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -86,6 +104,77 @@ export function useTerminal(
       }
 
       if (
+        onOpenMusic &&
+        (resolved?.name === "music" ||
+          resolved?.name === "lofi" ||
+          resolved?.name === "hymns" ||
+          (resolved?.name === "open" &&
+            (args[0]?.toLowerCase() === "music" ||
+              args[0]?.toLowerCase() === "lofi" ||
+              args[0]?.toLowerCase() === "hymns")))
+      ) {
+        addTerminalRecord({
+          command: trimmed,
+          output: <div>Opening Lo-Fi Hymns player...</div>
+        });
+        onOpenMusic();
+        return;
+      }
+
+      if (
+        onOpenGames &&
+        (resolved?.name === "games" ||
+          resolved?.name === "play" ||
+          resolved?.name === "snake" ||
+          resolved?.name === "pacman" ||
+          resolved?.name === "2048" ||
+          resolved?.name === "flappy" ||
+          resolved?.name === "mines" ||
+          resolved?.name === "ttt" ||
+          resolved?.name === "memory" ||
+          resolved?.name === "rps" ||
+          (resolved?.name === "open" &&
+            (args[0]?.toLowerCase() === "games" ||
+              args[0]?.toLowerCase() === "arcade" ||
+              (args[0]?.toLowerCase() ?? "") in GAME_ALIASES)))
+      ) {
+        const argCandidate =
+          resolved.name === "games" || resolved.name === "play"
+            ? args[0]?.toLowerCase()
+            : resolved.name === "open"
+              ? args[0]?.toLowerCase()
+              : resolved.name;
+        const targetGame = argCandidate ? GAME_ALIASES[argCandidate] ?? null : null;
+        addTerminalRecord({
+          command: trimmed,
+          output: (
+            <div>
+              Launching {targetGame ? targetGame.toUpperCase() : "iKG OS Arcade"}...
+            </div>
+          )
+        });
+        onOpenGames(targetGame);
+        return;
+      }
+
+      if (
+        onOpenStillness &&
+        (resolved?.name === "stillness" ||
+          resolved?.name === "book" ||
+          resolved?.name === "purpose" ||
+          (resolved?.name === "open" &&
+            (args[0]?.toLowerCase() === "stillness" ||
+              args[0]?.toLowerCase() === "book")))
+      ) {
+        addTerminalRecord({
+          command: trimmed,
+          output: <div>Opening Stillness...</div>
+        });
+        onOpenStillness();
+        return;
+      }
+
+      if (
         onOpenFinder &&
         (resolved?.name === "finder" ||
           (resolved?.name === "open" &&
@@ -134,7 +223,7 @@ export function useTerminal(
           return;
         }
         if (resolved.name === "cli") {
-          addTerminalRecord({ command: trimmed, output: <div>Already in KRUNAL_OS.</div> });
+          addTerminalRecord({ command: trimmed, output: <div>Already in iKG OS.</div> });
           return;
         }
         addTerminalRecord({ command: trimmed, output: resolved.handler(addToast, args) });
@@ -161,7 +250,7 @@ export function useTerminal(
         }
 
         if (resolved.name === "cli") {
-          updateTerminalRecord(recordId, <div>Already in KRUNAL_OS.</div>);
+          updateTerminalRecord(recordId, <div>Already in iKG OS.</div>);
           return;
         }
 
@@ -174,6 +263,9 @@ export function useTerminal(
       registry,
       onSwitch,
       onOpenFinder,
+      onOpenStillness,
+      onOpenGames,
+      onOpenMusic,
       addToast,
       reducedMotion,
       addCommandToHistory,

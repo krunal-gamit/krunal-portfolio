@@ -10,6 +10,11 @@ import { TerminalPrompt } from "./TerminalPrompt";
 import { TerminalHistory } from "./TerminalHistory";
 import { BootSequence } from "./BootSequence";
 import { SpotlightModal } from "./SpotlightModal";
+import { StillnessPortal } from "./StillnessPortal";
+import { GamesPortal, type GameId } from "./games/GamesPortal";
+import { MusicPlayer } from "./music/MusicPlayer";
+import { useLofiPlayer } from "./music/useLofiPlayer";
+import type { SituationId } from "./stillnessBook";
 import { useWindowDrag } from "./useWindowDrag";
 import { useTerminal } from "./useTerminal";
 import { useApp } from "../../app/AppProvider";
@@ -53,7 +58,7 @@ export function Terminal() {
   const [dimensions, setDimensions] = useState({ cols: 100, rows: 32 });
   const [lastLogin] = useState<string>(formatLastLogin);
   const [activeApp, setActiveApp] = useState<"terminal" | "finder">("terminal");
-  const [windowState, setWindowState] = useState<DesktopWindowState>("normal");
+  const [windowState, setWindowState] = useState<DesktopWindowState>("closed");
   const [animPhase, setAnimPhase] = useState<AnimPhase>("idle");
   const [dockBouncing, setDockBouncing] = useState(false);
 
@@ -63,7 +68,14 @@ export function Terminal() {
   const [finderFolder, setFinderFolder] = useState<FinderFolderId>("home");
   const [finderSelectedId, setFinderSelectedId] = useState<string | null>(null);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [stillnessOpen, setStillnessOpen] = useState(false);
+  const [stillnessSituation, setStillnessSituation] = useState<SituationId | null>(null);
+  const [gamesState, setGamesState] = useState<"closed" | "open" | "minimized">("closed");
+  const [initialGame, setInitialGame] = useState<GameId | null>(null);
+  const [gamesSessionKey, setGamesSessionKey] = useState(0);
+  const [musicState, setMusicState] = useState<"closed" | "open" | "minimized">("closed");
   const [scanlinesEnabled, setScanlinesEnabled] = useState(true);
+  const musicPlayer = useLofiPlayer();
 
   const isMaximized = windowState === "maximized";
   const isFinderMaximized = finderState === "maximized";
@@ -74,11 +86,43 @@ export function Terminal() {
     const onShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setStillnessOpen(false);
+        setGamesState((prev) => (prev === "open" ? "minimized" : prev));
+        setMusicState((prev) => (prev === "open" ? "minimized" : prev));
         setSpotlightOpen((prev) => !prev);
       }
     };
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
+  const handleOpenStillness = useCallback((situation?: SituationId | null) => {
+    setSpotlightOpen(false);
+    setGamesState((prev) => (prev === "open" ? "minimized" : prev));
+    setMusicState((prev) => (prev === "open" ? "minimized" : prev));
+    setStillnessSituation(situation ?? null);
+    setStillnessOpen(true);
+  }, []);
+
+  const handleOpenGames = useCallback((game?: GameId | null) => {
+    setSpotlightOpen(false);
+    setStillnessOpen(false);
+    setMusicState((prev) => (prev === "open" ? "minimized" : prev));
+    if (game) {
+      setInitialGame(game);
+      setGamesSessionKey((k) => k + 1);
+    } else if (gamesState === "closed") {
+      setInitialGame(null);
+      setGamesSessionKey((k) => k + 1);
+    }
+    setGamesState("open");
+  }, [gamesState]);
+
+  const handleOpenMusic = useCallback(() => {
+    setSpotlightOpen(false);
+    setStillnessOpen(false);
+    setGamesState((prev) => (prev === "open" ? "minimized" : prev));
+    setMusicState("open");
   }, []);
   const isWindowVisible =
     windowState === "normal" ||
@@ -172,7 +216,7 @@ export function Terminal() {
     handleKeyDown,
     isScrolledToBottom,
     setIsScrolledToBottom
-  } = useTerminal(setMode, handleOpenFinder);
+  } = useTerminal(setMode, handleOpenFinder, handleOpenStillness, handleOpenGames, handleOpenMusic);
 
   useEffect(() => {
     return () => {
@@ -440,6 +484,16 @@ export function Terminal() {
       isFinderVisible={isFinderVisible}
       isTerminalRunning={isTerminalRunning}
       isFinderRunning={isFinderRunning}
+      isGamesOpen={gamesState === "open"}
+      isGamesRunning={gamesState !== "closed"}
+      isGamesInDock={gamesState === "minimized"}
+      isMusicOpen={musicState === "open"}
+      isMusicRunning={musicState !== "closed" || musicPlayer.isPlaying}
+      isMusicInDock={musicState === "minimized"}
+      isMusicPlaying={musicPlayer.isPlaying}
+      musicTitle={musicPlayer.currentTrack.title}
+      musicPlayer={musicPlayer}
+      isStillnessOpen={stillnessOpen}
       isTerminalInDock={isTerminalInDock}
       isFinderInDock={isFinderInDock}
       dockBouncing={dockBouncing}
@@ -450,12 +504,16 @@ export function Terminal() {
       onOpenGui={() => switchMode("gui")}
       onRunInTerminal={handleRunInTerminal}
       onOpenSpotlight={() => setSpotlightOpen(true)}
+      onOpenStillness={() => handleOpenStillness(null)}
+      onOpenGames={() => handleOpenGames(null)}
+      onOpenMusic={handleOpenMusic}
       scanlinesEnabled={scanlinesEnabled}
       onToggleScanlines={() => setScanlinesEnabled((prev) => !prev)}
       motionEnabled={!reducedMotion}
       onToggleMotion={() => setReducedMotionOverride(reducedMotion ? false : true)}
       finderNode={
         <FinderWindow
+          windowRef={finderDrag.windowRef}
           profile={profile}
           folderId={finderFolder}
           selectedItemId={finderSelectedId}
@@ -495,6 +553,7 @@ export function Terminal() {
     >
       {/* Floating macOS Liquid Glass Terminal Window */}
       <div
+        ref={terminalDrag.windowRef}
         onMouseDown={() => setActiveApp("terminal")}
         style={
           !isMaximized && (terminalDrag.offset.x !== 0 || terminalDrag.offset.y !== 0)
@@ -543,7 +602,7 @@ export function Terminal() {
         <div className="hidden shrink-0 items-center justify-between border-b border-white/[0.06] bg-black/25 px-3 py-1.5 select-none md:flex">
           <div className="inline-flex items-center gap-2 rounded-[7px] border border-white/[0.08] bg-white/[0.05] px-3 py-1 font-mono text-[11.5px] text-ink/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <TerminalIcon className="size-3 text-green/85" strokeWidth={2} aria-hidden="true" />
-            <span>guest@krunal_os</span>
+            <span>guest@ikg_os</span>
             <span className="text-ink-dim">—</span>
             <span className="text-ink-muted">~</span>
           </div>
@@ -624,6 +683,40 @@ export function Terminal() {
         onOpenFinder={handleOpenFinder}
         onOpenGui={() => switchMode("gui")}
         onNewSession={handleNewSession}
+        onOpenStillness={() => handleOpenStillness(null)}
+        onOpenGames={(game) => handleOpenGames(game ?? null)}
+        onOpenMusic={handleOpenMusic}
+      />
+    )}
+    {stillnessOpen && (
+      <StillnessPortal
+        initialSituation={stillnessSituation}
+        onClose={() => {
+          setStillnessOpen(false);
+          setStillnessSituation(null);
+        }}
+      />
+    )}
+    {gamesState !== "closed" && (
+      <GamesPortal
+        key={gamesSessionKey}
+        initialGame={initialGame}
+        isMinimized={gamesState === "minimized"}
+        onMinimize={() => setGamesState("minimized")}
+        onClose={() => {
+          setGamesState("closed");
+          setInitialGame(null);
+        }}
+      />
+    )}
+    {/* Persistent hidden <audio> host for local MP3 files in public/audio/ */}
+    <audio ref={musicPlayer.audioRef} {...musicPlayer.audioProps} />
+    {musicState !== "closed" && (
+      <MusicPlayer
+        player={musicPlayer}
+        isMinimized={musicState === "minimized"}
+        onMinimize={() => setMusicState("minimized")}
+        onClose={() => setMusicState("closed")}
       />
     )}
     </>

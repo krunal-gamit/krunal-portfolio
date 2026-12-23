@@ -1,19 +1,20 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { appConfig } from "../../app/appConfig";
-import { ASCII_BANNER_DESKTOP, ASCII_BANNER_MOBILE } from "./asciiBanner";
+import { ASCII_BANNER } from "./asciiBanner";
 
 const BOOT_LOGS = [
-  { addr: "0x001A", msg: "initializing krunal_os kernel_ui..." },
+  { addr: "0x001A", msg: "initializing iKG OS kernel_ui..." },
   { addr: "0x004F", msg: "mounting virtual portfolio filesystem..." },
   { addr: "0x008C", msg: "loading display fonts & phosphor palette..." },
   { addr: "0x0112", msg: "verifying module integrity checksums..." },
   { addr: "0x019E", msg: "indexing experience_records [3/3]..." },
   { addr: "0x024A", msg: "compiling skill_graph & toolsets..." },
   { addr: "0x02B7", msg: "syncing profile & education modules..." },
+  { addr: "0x0316", msg: "loading grace_and_truth module..." },
   { addr: "0x0350", msg: "binding command_registry & aliases..." },
   { addr: "0x03F8", msg: "hydrating interactive shell environment..." },
   { addr: "0x04A1", msg: "allocating tty0 buffer & history store..." },
-  { addr: "0x052D", msg: "establishing guest@krunal_os session..." }
+  { addr: "0x052D", msg: "establishing guest@ikg_os session..." }
 ] as const;
 
 const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
@@ -110,20 +111,14 @@ export function BootSequence({ onSkip }: { onSkip: () => void }) {
 
   return (
     <div onClick={finish} role="status" aria-live="polite" className="cursor-pointer select-none">
-      <span className="sr-only">Loading KRUNAL_OS, {pctInt}% complete</span>
+      <span className="sr-only">Loading iKG OS, {pctInt}% complete</span>
 
       {/* Exact same left-aligned ASCII banner position as TerminalIntro */}
       <pre
         aria-hidden="true"
-        className="no-scrollbar mb-2 hidden overflow-x-auto font-mono text-[clamp(8.5px,1.75vw,16.5px)] leading-[1.06] font-normal tracking-normal text-green [text-shadow:0_0_16px_rgba(139,255,0,0.28)] sm:block"
+        className="no-scrollbar mb-2 overflow-x-auto font-mono text-[clamp(7.5px,2.9vw,16.5px)] leading-[1.06] font-normal tracking-normal text-green [text-shadow:0_0_14px_rgba(139,255,0,0.26)] sm:[text-shadow:0_0_16px_rgba(139,255,0,0.28)]"
       >
-        {ASCII_BANNER_DESKTOP}
-      </pre>
-      <pre
-        aria-hidden="true"
-        className="no-scrollbar mb-2 overflow-x-auto font-mono text-[clamp(8px,3.2vw,12px)] leading-[1.1] font-normal tracking-normal text-green [text-shadow:0_0_12px_rgba(139,255,0,0.25)] sm:hidden"
-      >
-        {ASCII_BANNER_MOBILE}
+        {ASCII_BANNER}
       </pre>
 
       {/* Inline hacker-style boot stream directly below the banner */}

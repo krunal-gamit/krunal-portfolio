@@ -25,10 +25,50 @@ function StandardHorizontalReel({
   children
 }: Omit<HorizontalReelProps, "pinOnScroll">) {
   const { reducedMotion } = useApp();
+  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(itemCount > 1);
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track || reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from("[data-reel-header]", {
+        y: 16,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.07,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 86%",
+          once: true
+        }
+      });
+
+      const cards = Array.from(track.children) as HTMLElement[];
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          y: 20,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: track,
+            start: "top 88%",
+            once: true
+          }
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   const updateScrollState = useCallback(() => {
     const el = trackRef.current;
@@ -68,18 +108,19 @@ function StandardHorizontalReel({
   return (
     <section
       id={id}
-      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-20 md:px-8 md:py-24"
+      ref={sectionRef}
+      className="mx-auto max-w-[1140px] scroll-mt-24 px-5 py-16 md:px-8 md:py-20"
     >
-      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-3 font-mono text-[11.5px] tracking-[0.14em] text-green uppercase">
+          <div data-reel-header className="mb-2.5 font-mono text-[11px] tracking-[0.14em] text-green uppercase">
             {eyebrow}
           </div>
-          <h2 className="font-display text-[clamp(30px,4.5vw,46px)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink">
+          <h2 data-reel-header className="font-display text-[clamp(24px,2.8vw,32px)] leading-[1.15] font-medium tracking-[-0.025em] text-ink">
             {heading}
           </h2>
           {subtitle && (
-            <p className="mt-3 max-w-[540px] font-body text-[15px] leading-[1.65] text-ink-muted">
+            <p data-reel-header className="mt-2.5 max-w-[520px] font-body text-[14.5px] leading-[1.65] text-ink-muted">
               {subtitle}
             </p>
           )}
@@ -248,7 +289,7 @@ function PinnedGsapReel({
       ref={sectionRef}
       className="relative flex min-h-dvh scroll-mt-16 flex-col justify-center overflow-x-clip py-16 md:py-20"
     >
-      <div className="mx-auto mb-8 flex w-full max-w-[1240px] flex-col gap-4 px-5 md:mb-10 md:flex-row md:items-end md:justify-between md:px-8">
+      <div className="mx-auto mb-8 flex w-full max-w-[1140px] flex-col gap-4 px-5 md:mb-10 md:flex-row md:items-end md:justify-between md:px-8">
         <div>
           <div
             data-reel-header
@@ -258,7 +299,7 @@ function PinnedGsapReel({
           </div>
           <h2
             data-reel-header
-            className="font-display text-[clamp(30px,4.5vw,46px)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink"
+            className="font-display text-[clamp(24px,2.8vw,32px)] leading-[1.15] font-medium tracking-[-0.025em] text-ink"
           >
             {heading}
           </h2>
@@ -284,13 +325,13 @@ function PinnedGsapReel({
       <div ref={viewportRef} className="w-full overflow-x-clip">
         <div
           ref={trackRef}
-          className="flex w-max items-stretch gap-6 px-5 md:px-[max(2rem,calc((100vw-1240px)/2+2rem))] will-change-transform"
+          className="flex w-max items-stretch gap-6 px-5 md:px-[max(2rem,calc((100vw-1140px)/2+2rem))] will-change-transform"
         >
           {children}
         </div>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-[1240px] px-5 md:px-8">
+      <div className="mx-auto mt-8 w-full max-w-[1140px] px-5 md:px-8">
         <div className="h-px w-full overflow-hidden rounded-full bg-white/[0.08]" aria-hidden="true">
           <div
             ref={progressBarRef}

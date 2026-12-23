@@ -34,7 +34,7 @@ export function Education() {
     <section
       id="education"
       ref={sectionRef}
-      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-20 md:px-8 md:py-24"
+      className="mx-auto max-w-[1140px] scroll-mt-24 px-5 py-16 md:px-8 md:py-20"
     >
       <div
         data-edu-reveal
@@ -44,7 +44,7 @@ export function Education() {
       </div>
       <h2
         data-edu-reveal
-        className="mb-10 font-display text-[clamp(30px,4.5vw,46px)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink"
+        className="mb-8 font-display text-[clamp(24px,2.8vw,32px)] leading-[1.15] font-medium tracking-[-0.025em] text-ink"
       >
         Academic <span className="text-green">background</span>
       </h2>

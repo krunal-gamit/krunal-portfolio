@@ -4,6 +4,7 @@ import { appConfig } from "../app/appConfig";
 import { storage } from "../utils/storage";
 import { resolveProfile } from "../utils/publicContent";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { createId } from "../utils/id";
 import type { Toast } from "../utils/toast";
 
 function getInitialMode(): AppMode {
@@ -27,7 +28,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = useCallback((message: string, type: Toast["type"] = "info") => {
-    const id = crypto.randomUUID();
+    const id = createId();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -187,7 +188,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addTerminalRecord = useCallback(
     (record: Omit<TerminalRecord, "id" | "timestamp">) => {
-      const id = crypto.randomUUID();
+      const id = createId();
       const entry: TerminalRecord = {
         ...record,
         id,

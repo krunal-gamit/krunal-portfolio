@@ -6,6 +6,7 @@ import { education } from "../../data/education";
 import { certifications } from "../../data/certifications";
 import { community } from "../../data/community";
 import { isSafeUrl } from "../../utils/links";
+import { GOOD_NEWS_NOTE } from "./gospelNotes";
 
 export type FinderFolderId =
   | "home"
@@ -36,6 +37,8 @@ export interface FinderItem {
   email?: string;
   phone?: string;
   links?: Array<{ label: string; url: string }>;
+  hidden?: boolean;
+  searchKeywords?: string[];
 }
 
 export interface FinderFolder {
@@ -115,6 +118,20 @@ export function buildFinderFolders(profile: Profile): Record<FinderFolderId, Fin
           : []),
         ...(isSafeUrl(profile.resumeUrl) ? [{ label: "Resume PDF", url: profile.resumeUrl }] : [])
       ]
+    },
+    {
+      id: "dot-light",
+      name: GOOD_NEWS_NOTE.fileName,
+      kind: "markdown",
+      folderId: "profile",
+      meta: "Hidden note · Markdown",
+      dateLabel: GOOD_NEWS_NOTE.reference,
+      terminalCommand: `cat ${GOOD_NEWS_NOTE.fileName}`,
+      title: GOOD_NEWS_NOTE.title,
+      subtitle: GOOD_NEWS_NOTE.subtitle,
+      body: `${GOOD_NEWS_NOTE.lines.join("\n\n")}\n\n“${GOOD_NEWS_NOTE.verse}” — ${GOOD_NEWS_NOTE.reference}`,
+      hidden: true,
+      searchKeywords: ["light", "good news", "gospel", "grace", "hope", "peace", "truth", "jesus", "john 3:16", "sdg"]
     }
   ];
 
@@ -208,7 +225,7 @@ export function buildFinderFolders(profile: Profile): Record<FinderFolderId, Fin
       kind: "folder",
       folderId: "home",
       targetFolder: "profile",
-      meta: `${profileItems.length} items`,
+      meta: `${profileItems.filter((item) => !item.hidden).length} items`,
       dateLabel: "Folder",
       title: "Profile",
       subtitle: "Developer summary, identity record, and contact info"

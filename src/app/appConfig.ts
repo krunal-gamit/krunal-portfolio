@@ -1,14 +1,14 @@
 export const appConfig = {
   defaultMode: "cli" as const,
   persistMode: true,
-  storageKey: "krunal_os_mode",
-  legacyStorageKey: "kruunal_os_mode",
+  storageKey: "ikg_os_mode",
+  legacyStorageKey: "krunal_os_mode",
   bootSequence: true,
   bootDuration: 3000,
   /** When false, the phone number in profile data stays hidden. */
   phoneVisibility: false,
   socialLinks: {
-    linkedin: "",
+    linkedin: "https://in.linkedin.com/in/krunal-gamit",
     github: "https://github.com/krunal-gamit",
     instagram: "https://www.instagram.com/krunalgamitt"
   },

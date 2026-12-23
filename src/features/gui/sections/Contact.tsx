@@ -47,7 +47,7 @@ export function Contact() {
     <section
       id="contact"
       ref={sectionRef}
-      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-20 pb-28 md:px-8 md:pt-24 md:pb-32"
+      className="mx-auto max-w-[1140px] scroll-mt-24 px-5 pt-16 pb-20 md:px-8 md:pt-20 md:pb-24"
     >
       <div
         data-contact-reveal
@@ -67,7 +67,7 @@ export function Contact() {
           </div>
           <h2
             data-contact-reveal
-            className="max-w-[700px] font-display text-[clamp(32px,5.5vw,56px)] leading-[1.05] font-semibold tracking-[-0.03em] text-ink"
+            className="max-w-[540px] font-display text-[clamp(26px,3.2vw,36px)] leading-[1.12] font-medium tracking-[-0.025em] text-ink"
           >
             Let&apos;s build something{" "}
             <span className="text-green">thoughtful.</span>
@@ -77,7 +77,7 @@ export function Contact() {
             data-contact-reveal
             href={`mailto:${profile.email}`}
             onClick={() => addToast("Opening email client", "info")}
-            className="mt-6 inline-block break-all font-display text-[clamp(20px,3.2vw,30px)] font-medium text-ink underline decoration-white/20 underline-offset-8 transition-colors hover:text-green-bright hover:decoration-green"
+            className="mt-5 inline-block break-all font-display text-[clamp(18px,2.2vw,24px)] font-medium text-ink underline decoration-white/20 underline-offset-8 transition-colors hover:text-green-bright hover:decoration-green"
           >
             {profile.email}
           </a>

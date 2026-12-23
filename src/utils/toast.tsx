@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { createId } from "./id";
 
 export interface Toast {
   id: string;
@@ -12,7 +13,7 @@ export function useToast() {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = useCallback((message: string, type: Toast["type"] = "info") => {
-    const id = crypto.randomUUID();
+    const id = createId();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
