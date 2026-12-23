@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color palette */
+  --color-bg: #050805;
+  --color-surface: #0a100a;
+  --color-surface-raised: #101a10;
+  --color-green: #8bff00;
+  --color-green-bright: #b2ff59;
+  --color-green-muted: #477a35;
+  --color-ink: #e7f0e2;
+  --color-ink-muted: #a5b49e;
+  --color-ink-dim: #71816b;
+  --color-warning: #f4c96b;
+  --color-error: #ff7777;
+
+  /* Typography */
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-pixel: "VT323", "JetBrains Mono", monospace;
+
+  /* Radii */
+  --radius-cli: 4px;
+  --radius-gui: 12px;
+
+  /* Breakpoints matching original SCSS layout */
+  --breakpoint-xs: 30rem;
+  --breakpoint-desktop: 75rem;
+
+  /* Animations */
+  --animate-blink: blink 1s step-end infinite;
+  --animate-toast-in: toast-in 0.3s ease;
+  --animate-fade-in: fade-in 0.5s ease forwards;
+  --animate-slide-in: slide-in 0.4s ease forwards;
+  --animate-mode-in: fade-in 0.35s ease forwards;
+  --animate-mac-open: mac-window-open 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-mac-restore: mac-window-restore 0.48s cubic-bezier(0.18, 0.9, 0.24, 1.06) both;
+  --animate-mac-minimize: mac-window-minimize 0.42s cubic-bezier(0.4, 0, 0.85, 0.35) both;
+  --animate-mac-close: mac-window-close 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-dock-bounce: dock-bounce 0.5s cubic-bezier(0.28, 0.84, 0.42, 1);
+  --animate-loader-slide: loader-slide 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-loader-bar: loader-bar 1.05s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-loader-fade-in: loader-fade-in 0.22s ease-out both;
+  --animate-loader-fade-out: loader-fade-out 0.3s ease-in-out both;
+  --animate-marquee: marquee 36s linear infinite;
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes mac-window-open {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0) scale(0.86);
+      filter: blur(4px);
+    }
+    65% {
+      opacity: 1;
+      transform: translate3d(0, -4px, 0) scale(1.012);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes mac-window-restore {
+    0% {
+      opacity: 0.15;
+      transform: translate3d(0, 44vh, 0) perspective(1100px) rotateX(22deg) scale(0.16, 0.22);
+      filter: blur(3px);
+    }
+    58% {
+      opacity: 1;
+      transform: translate3d(0, -8px, 0) perspective(1100px) rotateX(1.5deg) scale(0.99, 1.015);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) perspective(1100px) rotateX(0deg) scale(1, 1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes mac-window-minimize {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) perspective(1100px) rotateX(0deg) scale(1, 1);
+      filter: blur(0);
+    }
+    45% {
+      opacity: 0.9;
+      transform: translate3d(0, 14vh, 0) perspective(1100px) rotateX(14deg) scale(0.54, 0.68);
+      filter: blur(1px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 46vh, 0) perspective(1100px) rotateX(26deg) scale(0.12, 0.16);
+      filter: blur(3px);
+    }
+  }
+
+  @keyframes mac-window-close {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.9);
+      filter: blur(4px);
+    }
+  }
+
+  @keyframes dock-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-14px);
+    }
+    55% {
+      transform: translateY(-2px);
+    }
+    75% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes loader-slide {
+    0% {
+      opacity: 0;
+      transform: translate3d(52px, 0, 0);
+      letter-spacing: 0.06em;
+    }
+    30% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      letter-spacing: -0.02em;
+    }
+    78% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      letter-spacing: -0.02em;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-44px, 0, 0);
+      letter-spacing: 0.02em;
+    }
+  }
+
+  @keyframes loader-bar {
+    0% {
+      transform: scaleX(0);
+    }
+    55% {
+      transform: scaleX(0.68);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes loader-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes loader-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bg text-ink font-body text-base overflow-x-clip;
+  }
+
+  #root {
+    @apply min-h-screen isolate;
+  }
+
+  a {
+    @apply text-green no-underline transition-colors duration-150 ease-in-out hover:text-green-bright focus-visible:outline-2 focus-visible:outline-green-bright focus-visible:outline-offset-2;
+  }
+
+  button {
+    @apply cursor-pointer focus-visible:outline-2 focus-visible:outline-green-bright focus-visible:outline-offset-2;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display leading-[1.2];
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .terminal-scanlines {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(0, 0, 0, 0.08) 50%
+    );
+    background-size: 100% 3px;
+  }
+}
