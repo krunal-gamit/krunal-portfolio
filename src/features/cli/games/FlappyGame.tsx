@@ -8,15 +8,15 @@ interface Pipe {
   passed: boolean;
 }
 
-const WIDTH = 320;
-const HEIGHT = 360;
-const BIRD_X = 76;
-const BIRD_SIZE = 20;
-const PIPE_WIDTH = 44;
-const GAP_HEIGHT = 112;
-const GRAVITY = 960;
-const JUMP_VELOCITY = -315;
-const PIPE_SPEED = 128;
+const WIDTH = 264;
+const HEIGHT = 288;
+const BIRD_X = 62;
+const BIRD_SIZE = 16;
+const PIPE_WIDTH = 36;
+const GAP_HEIGHT = 92;
+const GRAVITY = 780;
+const JUMP_VELOCITY = -260;
+const PIPE_SPEED = 108;
 const BEST_KEY = "ikg_os_flappy_best";
 
 export function FlappyGame({ active = true }: { active?: boolean } = {}) {
@@ -41,7 +41,7 @@ export function FlappyGame({ active = true }: { active?: boolean } = {}) {
     if (statusRef.current === "over") {
       birdYRef.current = HEIGHT / 2;
       velRef.current = JUMP_VELOCITY;
-      pipesRef.current = [{ x: WIDTH + 60, gapY: 110 + Math.random() * 140, passed: false }];
+      pipesRef.current = [{ x: WIDTH + 48, gapY: 88 + Math.random() * (HEIGHT - 176), passed: false }];
       scoreRef.current = 0;
       setBirdY(birdYRef.current);
       setPipes([...pipesRef.current]);
@@ -54,7 +54,7 @@ export function FlappyGame({ active = true }: { active?: boolean } = {}) {
     if (statusRef.current === "ready") {
       birdYRef.current = HEIGHT / 2;
       velRef.current = JUMP_VELOCITY;
-      pipesRef.current = [{ x: WIDTH + 60, gapY: 110 + Math.random() * 140, passed: false }];
+      pipesRef.current = [{ x: WIDTH + 48, gapY: 88 + Math.random() * (HEIGHT - 176), passed: false }];
       scoreRef.current = 0;
       setScore(0);
       setStatus("playing");
@@ -95,10 +95,10 @@ export function FlappyGame({ active = true }: { active?: boolean } = {}) {
         .filter((p) => p.x + PIPE_WIDTH > -10);
 
       const lastPipe = nextPipes[nextPipes.length - 1];
-      if (!lastPipe || lastPipe.x < WIDTH - 155) {
+      if (!lastPipe || lastPipe.x < WIDTH - 130) {
         nextPipes = [
           ...nextPipes,
-          { x: WIDTH + 20, gapY: 96 + Math.random() * (HEIGHT - 192), passed: false }
+          { x: WIDTH + 18, gapY: 74 + Math.random() * (HEIGHT - 148), passed: false }
         ];
       }
 
@@ -160,8 +160,8 @@ export function FlappyGame({ active = true }: { active?: boolean } = {}) {
   }, [active, startOrFlap]);
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
-      <div className="flex w-full max-w-[320px] items-center justify-between gap-2">
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex w-full max-w-[264px] items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-mono text-[12px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-ink-muted tabular-nums">
             SCORE <strong className="text-green-bright">{score}</strong>
@@ -189,7 +189,7 @@ export function FlappyGame({ active = true }: { active?: boolean } = {}) {
           e.preventDefault();
           startOrFlap();
         }}
-        className="relative w-full max-w-[320px] cursor-pointer touch-none overflow-hidden rounded-2xl border border-white/[0.14] bg-gradient-to-b from-[#07130d] via-[#050a08] to-[#08150c] shadow-[inset_0_0_32px_rgba(0,0,0,0.8)] select-none"
+        className="relative w-full max-w-[264px] cursor-pointer touch-none overflow-hidden rounded-2xl border border-white/[0.14] bg-gradient-to-b from-[#07130d] via-[#050a08] to-[#08150c] shadow-[inset_0_0_32px_rgba(0,0,0,0.8)] select-none"
         style={{ height: HEIGHT }}
       >
         {/* Pipes */}

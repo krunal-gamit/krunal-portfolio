@@ -379,8 +379,8 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
   const flashWhite = isFrightened && frightenedTicks <= 6 && frightenedTicks % 2 === 0;
 
   return (
-    <div className="flex w-full flex-col items-center gap-3">
-      <div className="flex w-full max-w-[920px] flex-wrap items-center justify-between gap-2">
+    <div className="flex w-full flex-col items-center gap-2.5">
+      <div className="flex w-full max-w-[560px] flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-mono text-[11.5px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2 py-1 text-ink-muted tabular-nums">
             <strong className="text-warning">{score}</strong>
@@ -425,7 +425,7 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative aspect-[21/11] w-full max-w-[920px] shrink-0 touch-none overflow-hidden rounded-2xl border border-white/[0.14] bg-[#040806] p-1.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.85)]"
+        className="relative aspect-[21/11] w-full max-w-[560px] shrink-0 touch-none overflow-hidden rounded-2xl border border-white/[0.14] bg-[#040806] p-1 shadow-[inset_0_0_32px_rgba(0,0,0,0.85)]"
       >
         <div
           className="grid h-full w-full"
@@ -530,7 +530,7 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDir("UP")}
           aria-label="Move up"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
         >
           <ArrowUp className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -539,7 +539,7 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDir("LEFT")}
           aria-label="Move left"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
         >
           <ArrowLeft className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -547,7 +547,7 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDir("DOWN")}
           aria-label="Move down"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
         >
           <ArrowDown className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -555,7 +555,7 @@ export function PacManGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDir("RIGHT")}
           aria-label="Move right"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-warning active:bg-warning/20"
         >
           <ArrowRight className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>

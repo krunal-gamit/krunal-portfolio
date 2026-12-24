@@ -22,6 +22,7 @@ export interface SynthChordStep {
 export interface SynthTrack {
   id: string;
   kind: "synth";
+  category?: "hymn" | "ambient";
   title: string;
   artist: string;
   note: string;
@@ -37,9 +38,112 @@ export interface FileTrack extends CustomAudioTrack {
 
 export type MusicTrack = FileTrack | SynthTrack;
 
-export function estimateSynthDurationSec(track: SynthTrack): number {
+export interface StationMixer {
+  keys: number;
+  melody: number;
+  bass: number;
+  guitar: number;
+  drums: number;
+  vinyl: number;
+  rain: number;
+  wind: number;
+}
+
+export interface StationFeel {
+  bpm: number;
+  filterHz: number;
+  swing: number;
+  wobble: number;
+}
+
+export interface DrumPattern {
+  kick: boolean[];
+  snare: boolean[];
+  hat: boolean[];
+}
+
+export type DrumLane = keyof DrumPattern;
+
+export interface DrumPreset {
+  id: string;
+  label: string;
+  pattern: DrumPattern;
+}
+
+export interface SavedStation {
+  id: string;
+  name: string;
+  trackId: string;
+  scene: LofiSceneId;
+  mixer: StationMixer;
+  feel: StationFeel;
+  drums: DrumPattern;
+  builtIn?: boolean;
+  createdAt: number;
+}
+
+export function estimateSynthDurationSec(track: SynthTrack, bpmOverride?: number): number {
   const totalBeats = track.steps.reduce((sum, step) => sum + (step.beats ?? 4), 0);
-  return Math.round((totalBeats * 60) / track.bpm);
+  const bpm = bpmOverride && bpmOverride > 0 ? bpmOverride : track.bpm;
+  return Math.round((totalBeats * 60) / bpm);
+}
+
+const makePattern = (kick: number[], snare: number[], hat: number[]): DrumPattern => {
+  const toRow = (hits: number[]) => Array.from({ length: 16 }, (_, i) => hits.includes(i));
+  return {
+    kick: toRow(kick),
+    snare: toRow(snare),
+    hat: toRow(hat)
+  };
+};
+
+export const DRUM_PRESETS: DrumPreset[] = [
+  {
+    id: "boom-bap",
+    label: "Boom Bap",
+    pattern: makePattern([0, 7, 10], [4, 12], [0, 2, 4, 6, 8, 10, 12, 14])
+  },
+  {
+    id: "quiet-pulse",
+    label: "Quiet Pulse",
+    pattern: makePattern([0, 10], [12], [2, 6, 10, 14])
+  },
+  {
+    id: "rainy-swing",
+    label: "Rainy Swing",
+    pattern: makePattern([0, 3, 10], [4, 12, 15], [0, 2, 4, 7, 8, 10, 12, 14])
+  },
+  {
+    id: "still-keys",
+    label: "Still Keys",
+    pattern: makePattern([], [], [])
+  }
+];
+
+export const DEFAULT_MIXER: StationMixer = {
+  keys: 0.72,
+  melody: 0.65,
+  bass: 0.68,
+  guitar: 0.18,
+  drums: 0.72,
+  vinyl: 0.42,
+  rain: 0.18,
+  wind: 0.08
+};
+
+export const DEFAULT_FEEL: StationFeel = {
+  bpm: 64,
+  filterHz: 1180,
+  swing: 0.16,
+  wobble: 0.22
+};
+
+export function cloneDrumPattern(pattern: DrumPattern): DrumPattern {
+  return {
+    kick: [...pattern.kick],
+    snare: [...pattern.snare],
+    hat: [...pattern.hat]
+  };
 }
 
 /**
@@ -284,11 +388,111 @@ export const synthHymnTracks: SynthTrack[] = [
   }
 ];
 
+export const ambientMoodTracks: SynthTrack[] = [
+  {
+    id: "quiet-study-mood",
+    kind: "synth",
+    category: "ambient",
+    title: "Quiet Study",
+    artist: "iKG Studio · Warm Cmaj7",
+    note: "Focus loop · F → G → Em → Am",
+    scene: "desk",
+    bpm: 66,
+    steps: [
+      { chord: [53, 57, 60, 64], melody: [67, null, 64, null] },
+      { chord: [55, 59, 62, 67], melody: [69, null, 67, 64] },
+      { chord: [52, 55, 59, 62], melody: [67, null, 62, null] },
+      { chord: [57, 60, 64, 67], melody: [64, null, 60, null] },
+      { chord: [53, 57, 60, 64], melody: [72, null, 69, null] },
+      { chord: [50, 53, 57, 60], melody: [69, null, 65, 64] },
+      { chord: [55, 59, 62, 65], melody: [67, null, 64, null] },
+      { chord: [48, 52, 55, 59], melody: [64, null, null, null] }
+    ]
+  },
+  {
+    id: "night-prayer-mood",
+    kind: "synth",
+    category: "ambient",
+    title: "Night Prayer",
+    artist: "iKG Studio · Deep Am9",
+    note: "Psalm 4:8 · Late-night pad",
+    scene: "night_campus",
+    bpm: 56,
+    steps: [
+      { chord: [45, 52, 55, 59], melody: [64, null, null, 67] },
+      { chord: [41, 48, 52, 57], melody: [69, null, 64, null] },
+      { chord: [48, 55, 59, 62], melody: [67, null, null, 64] },
+      { chord: [43, 50, 55, 59], melody: [62, null, null, null] },
+      { chord: [45, 52, 55, 59], melody: [71, null, 67, null] },
+      { chord: [41, 48, 52, 57], melody: [69, null, 64, null] },
+      { chord: [50, 53, 57, 60], melody: [65, null, 64, null] },
+      { chord: [48, 52, 55, 59], melody: [60, null, null, null] }
+    ]
+  },
+  {
+    id: "dawn-keys-mood",
+    kind: "synth",
+    category: "ambient",
+    title: "Morning Mercies",
+    artist: "iKG Studio · Soft Dmaj9",
+    note: "Lamentations 3:23 · Sunrise",
+    scene: "guitar_corner",
+    bpm: 62,
+    steps: [
+      { chord: [50, 54, 57, 61], melody: [66, null, 64, null] },
+      { chord: [47, 50, 54, 57], melody: [62, null, 64, 66] },
+      { chord: [55, 59, 62, 66], melody: [69, null, 66, null] },
+      { chord: [57, 61, 64, 69], melody: [64, null, null, null] },
+      { chord: [50, 54, 57, 61], melody: [73, null, 69, null] },
+      { chord: [55, 59, 62, 66], melody: [71, null, 69, 66] },
+      { chord: [52, 55, 59, 62], melody: [66, null, 64, null] },
+      { chord: [50, 54, 57, 64], melody: [62, null, null, null] }
+    ]
+  }
+];
+
 export const MUSIC_PLAYLIST: MusicTrack[] = [
   ...customAudioTracks.map((t): FileTrack => ({
     ...t,
     kind: "file",
     scene: t.scene ?? "guitar_corner"
   })),
-  ...synthHymnTracks
+  ...synthHymnTracks.map((t): SynthTrack => ({ ...t, category: "hymn" })),
+  ...ambientMoodTracks
+];
+
+export const STARTER_STATIONS: SavedStation[] = [
+  {
+    id: "starter-grace-desk",
+    name: "Still Water Radio",
+    trackId: "amazing-grace-lofi",
+    scene: "desk",
+    mixer: { keys: 0.72, melody: 0.66, bass: 0.68, guitar: 0.18, drums: 0.72, vinyl: 0.44, rain: 0.14, wind: 0.06 },
+    feel: { bpm: 62, filterHz: 1180, swing: 0.18, wobble: 0.22 },
+    drums: cloneDrumPattern(DRUM_PRESETS[0].pattern),
+    builtIn: true,
+    createdAt: 0
+  },
+  {
+    id: "starter-rainy-sanctuary",
+    name: "Rainy Sanctuary",
+    trackId: "be-thou-my-vision-lofi",
+    scene: "rain_window",
+    mixer: { keys: 0.76, melody: 0.7, bass: 0.6, guitar: 0.18, drums: 0.48, vinyl: 0.28, rain: 0.64, wind: 0.18 },
+    feel: { bpm: 58, filterHz: 920, swing: 0.24, wobble: 0.3 },
+    drums: cloneDrumPattern(DRUM_PRESETS[1].pattern),
+    builtIn: true,
+    createdAt: 1
+  },
+  {
+    id: "starter-midnight-stillness",
+    name: "Midnight Stillness",
+    trackId: "night-prayer-mood",
+    scene: "night_campus",
+    mixer: { keys: 0.8, melody: 0.56, bass: 0.72, guitar: 0.18, drums: 0, vinyl: 0.36, rain: 0.32, wind: 0.42 },
+    feel: { bpm: 54, filterHz: 760, swing: 0.12, wobble: 0.45 },
+    drums: cloneDrumPattern(DRUM_PRESETS[3].pattern),
+    builtIn: true,
+    createdAt: 2
+  }
 ];

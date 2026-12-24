@@ -491,7 +491,7 @@ export function Terminal() {
       isMusicRunning={musicState !== "closed" || musicPlayer.isPlaying}
       isMusicInDock={musicState === "minimized"}
       isMusicPlaying={musicPlayer.isPlaying}
-      musicTitle={musicPlayer.currentTrack.title}
+      musicTitle={musicPlayer.stationLabel}
       musicPlayer={musicPlayer}
       isStillnessOpen={stillnessOpen}
       isTerminalInDock={isTerminalInDock}

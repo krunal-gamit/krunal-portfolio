@@ -144,8 +144,8 @@ export function MemoryGame() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
-      <div className="flex w-full max-w-[340px] items-center justify-between gap-2">
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex w-full max-w-[264px] items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-mono text-[12px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-ink-muted tabular-nums">
             MOVES <strong className="text-green-bright">{moves}</strong>
@@ -166,8 +166,8 @@ export function MemoryGame() {
         </button>
       </div>
 
-      <div className="relative aspect-square w-full max-w-[340px] shrink-0 rounded-2xl border border-white/[0.14] bg-[#060b07] p-2.5">
-        <div className="grid h-full w-full grid-cols-4 grid-rows-4 gap-2" role="grid" aria-label="Memory Match cards">
+      <div className="relative aspect-square w-full max-w-[264px] shrink-0 rounded-2xl border border-white/[0.14] bg-[#060b07] p-2">
+        <div className="grid h-full w-full grid-cols-4 grid-rows-4 gap-1.5" role="grid" aria-label="Memory Match cards">
           {deck.map((card) => {
             const revealed = card.flipped || card.matched;
             return (

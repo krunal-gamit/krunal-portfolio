@@ -57,7 +57,7 @@ interface DockItemConfig {
 
 const MAGNIFY_RADIUS = 115;
 const MAX_EXTRA_SCALE = 0.4;
-const BASE_SIZE_DESKTOP = 48;
+const BASE_SIZE_DESKTOP = 52;
 
 function getMagnifyFactor(cursorX: number | null, index: number, rects: Array<{ center: number }>): number {
   if (cursorX === null || !rects[index]) return 0;
@@ -104,7 +104,7 @@ export function MacDock({
   const canMagnify = () =>
     !reducedMotion &&
     typeof window !== "undefined" &&
-    window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)").matches;
+    window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches;
 
   const measureCenters = () => {
     const measured: Array<{ id: string; center: number }> = [];
@@ -142,7 +142,7 @@ export function MacDock({
       ariaLabel: finderState === "minimized" ? "Restore Finder" : "Open Finder",
       className:
         "border-[#5ec3ff]/40 bg-gradient-to-b from-[#2f7d69]/95 to-[#164246]/95 text-[#e6fff4] hover:border-green-bright/70",
-      icon: <FolderOpen className="size-4.5 sm:size-5 md:size-6" strokeWidth={1.85} aria-hidden="true" />,
+      icon: <FolderOpen className="size-4.5 sm:size-5.5 md:size-6.5 lg:size-6" strokeWidth={1.85} aria-hidden="true" />,
       onClick: () => onOpenFinder(),
       running: isFinderRunning,
       focused: !isAnyOverlayOpen && isFinderRunning && finderState !== "minimized" && activeApp === "finder",
@@ -155,7 +155,7 @@ export function MacDock({
       ariaLabel: windowState === "minimized" ? "Restore iKG OS terminal" : "Open iKG OS terminal",
       className:
         "border-green/45 bg-gradient-to-b from-[#0b150e]/95 to-[#050a07]/98 text-green hover:border-green",
-      icon: <TerminalIcon className="size-4.5 sm:size-5 md:size-6" strokeWidth={1.9} aria-hidden="true" />,
+      icon: <TerminalIcon className="size-4.5 sm:size-5.5 md:size-6.5 lg:size-6" strokeWidth={1.9} aria-hidden="true" />,
       onClick: onRestoreTerminal,
       running: isTerminalRunning,
       focused: !isAnyOverlayOpen && isTerminalRunning && windowState !== "minimized" && activeApp === "terminal",
@@ -168,7 +168,7 @@ export function MacDock({
       ariaLabel: isGamesInDock ? "Restore minimized iKG OS Arcade" : "Open iKG OS Arcade Games",
       className:
         "border-warning/40 bg-gradient-to-br from-[#3d3014]/95 to-[#181208]/95 text-warning hover:border-warning/75",
-      icon: <Gamepad2 className="size-4.5 sm:size-5 md:size-6" strokeWidth={1.8} aria-hidden="true" />,
+      icon: <Gamepad2 className="size-4.5 sm:size-5.5 md:size-6.5 lg:size-6" strokeWidth={1.8} aria-hidden="true" />,
       onClick: onOpenGames,
       running: isGamesRunning,
       focused: isGamesOpen,
@@ -180,7 +180,7 @@ export function MacDock({
       ariaLabel: "Open Stillness — a quiet gift",
       className:
         "border-green/40 bg-gradient-to-br from-[#21412b]/95 to-[#0d2017]/95 text-green-bright hover:border-green/75",
-      icon: <Gift className="size-4.5 sm:size-5 md:size-6" strokeWidth={1.8} aria-hidden="true" />,
+      icon: <Gift className="size-4.5 sm:size-5.5 md:size-6.5 lg:size-6" strokeWidth={1.8} aria-hidden="true" />,
       onClick: onOpenStillness,
       running: isStillnessOpen,
       focused: isStillnessOpen,
@@ -194,7 +194,7 @@ export function MacDock({
         "border-green/35 bg-gradient-to-br from-[#17302a]/95 to-[#0b1818]/95 text-green-bright hover:border-green/70",
       icon: (
         <Music2
-          className={`size-4.5 sm:size-5 md:size-6 ${isMusicPlaying ? "animate-pulse" : ""}`}
+          className={`size-4.5 sm:size-5.5 md:size-6.5 lg:size-6 ${isMusicPlaying ? "animate-pulse" : ""}`}
           strokeWidth={1.8}
           aria-hidden="true"
         />
@@ -210,7 +210,7 @@ export function MacDock({
       ariaLabel: "Open GUI Portfolio",
       className:
         "border-white/25 bg-gradient-to-br from-[#1d5438]/95 to-[#0e2a2c]/95 text-green-bright hover:border-green/60",
-      icon: <LayoutGrid className="size-4.5 sm:size-5 md:size-6" strokeWidth={1.8} aria-hidden="true" />,
+      icon: <LayoutGrid className="size-4.5 sm:size-5.5 md:size-6.5 lg:size-6" strokeWidth={1.8} aria-hidden="true" />,
       onClick: onOpenGui,
       mobileVisible: true
     }
@@ -270,7 +270,7 @@ export function MacDock({
       <div
         key={item.id}
         className={`relative flex shrink-0 items-end justify-center transition-[width,margin] duration-150 ease-out motion-reduce:transition-none ${
-          item.mobileVisible ? "flex" : "hidden sm:flex"
+          item.mobileVisible ? "flex" : "hidden lg:flex"
         }`}
         style={
           cursorX !== null
@@ -301,7 +301,7 @@ export function MacDock({
                 }
               : undefined
           }
-          className={`group relative flex size-10 cursor-pointer items-center justify-center rounded-[12px] border shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.25),0_10px_22px_rgba(0,0,0,0.5)] transition-[transform,border-color,filter] duration-150 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright sm:size-11 sm:rounded-[13px] md:size-12 md:rounded-[14px] ${
+          className={`group relative flex size-10 cursor-pointer items-center justify-center rounded-[12px] border shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.25),0_10px_22px_rgba(0,0,0,0.5)] transition-[transform,border-color,filter] duration-150 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright sm:size-12 sm:rounded-[14px] md:size-14 md:rounded-[16px] lg:size-[52px] lg:rounded-[15px] ${
             item.className
           } ${item.bouncing ? "animate-dock-bounce motion-reduce:animate-none" : ""}`}
         >
@@ -352,7 +352,7 @@ export function MacDock({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative flex max-w-[calc(100vw-20px)] items-end rounded-[24px] border border-white/[0.2] bg-gradient-to-b from-white/[0.12] via-white/[0.06] to-[#060c08]/45 px-2.5 py-2 shadow-[0_28px_70px_rgba(0,0,0,0.72),0_4px_16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-[1.8] transition-[padding,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-3.5"
+      className="relative flex max-w-[calc(100vw-20px)] items-end rounded-[24px] border border-white/[0.2] bg-gradient-to-b from-white/[0.12] via-white/[0.06] to-[#060c08]/45 px-2.5 py-2 shadow-[0_28px_70px_rgba(0,0,0,0.72),0_4px_16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-[1.8] transition-[padding,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-[26px] sm:px-3.5 sm:py-2.5 md:px-4 md:py-2.5"
     >
       {/* Subtle glass shelf bottom highlight */}
       <span
@@ -361,34 +361,34 @@ export function MacDock({
       />
 
       {/* Primary Apps */}
-      <div className="flex items-end gap-1.5 sm:gap-2.5">
+      <div className="flex items-end gap-1.5 sm:gap-2.5 md:gap-3 lg:gap-2.5">
         {primaryApps.map(renderDockItem)}
       </div>
 
       {/* Separator between core apps and quick jumps */}
       <span
         aria-hidden="true"
-        className="mx-2.5 hidden h-8 w-px shrink-0 self-center bg-gradient-to-b from-transparent via-white/25 to-transparent sm:block"
+        className="mx-2.5 hidden h-8 w-px shrink-0 self-center bg-gradient-to-b from-transparent via-white/25 to-transparent lg:block"
       />
 
       {/* Quick portfolio jumps */}
-      <div className="hidden items-end gap-2 sm:flex sm:gap-2.5">
+      <div className="hidden items-end gap-2 lg:flex lg:gap-2.5">
         {quickActions.map(renderDockItem)}
       </div>
 
-      {/* Animated separator + minimized window thumbnails */}
+      {/* Animated separator + minimized window thumbnails (shown on tablet/desktop; phones restore via running app icons) */}
       <span
         aria-hidden="true"
-        className={`h-8 shrink-0 self-center bg-gradient-to-b from-transparent via-white/25 to-transparent transition-[width,margin,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`hidden h-8 shrink-0 self-center bg-gradient-to-b from-transparent via-white/25 to-transparent transition-[width,margin,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
           hasMinimized ? "ml-2 w-px opacity-100 sm:ml-3" : "ml-0 w-0 opacity-0"
         }`}
       />
 
       <div
         aria-hidden={!isTerminalInDock}
-        className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`hidden shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
           isTerminalInDock
-            ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
+            ? "ml-2 w-[52px] scale-100 opacity-100 md:w-[60px] lg:ml-2.5 lg:w-16"
             : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
         }`}
       >
@@ -399,7 +399,7 @@ export function MacDock({
           onMouseEnter={() => setHoveredId("min-terminal")}
           onMouseLeave={() => setHoveredId((prev) => (prev === "min-terminal" ? null : prev))}
           aria-label="Restore minimized iKG OS window"
-          className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[10px] border border-white/25 bg-[#070b08]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
+          className="group relative flex h-12 w-[52px] cursor-pointer flex-col overflow-visible rounded-[10px] border border-white/25 bg-[#070b08]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-[52px] md:w-[60px] lg:h-[52px] lg:w-16"
         >
           <span className={`${tooltipClass} ${hoveredId === "min-terminal" ? "opacity-100" : "opacity-0"}`}>
             iKG OS — -zsh
@@ -423,9 +423,9 @@ export function MacDock({
 
       <div
         aria-hidden={!isFinderInDock}
-        className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`hidden shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
           isFinderInDock
-            ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
+            ? "ml-2 w-[52px] scale-100 opacity-100 md:w-[60px] lg:ml-2.5 lg:w-16"
             : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
         }`}
       >
@@ -436,7 +436,7 @@ export function MacDock({
           onMouseEnter={() => setHoveredId("min-finder")}
           onMouseLeave={() => setHoveredId((prev) => (prev === "min-finder" ? null : prev))}
           aria-label="Restore minimized Finder window"
-          className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[10px] border border-white/25 bg-[#0a120d]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
+          className="group relative flex h-12 w-[52px] cursor-pointer flex-col overflow-visible rounded-[10px] border border-white/25 bg-[#0a120d]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-[52px] md:w-[60px] lg:h-[52px] lg:w-16"
         >
           <span className={`${tooltipClass} ${hoveredId === "min-finder" ? "opacity-100" : "opacity-0"}`}>
             Finder — iKG OS
@@ -464,9 +464,9 @@ export function MacDock({
 
       <div
         aria-hidden={!isGamesInDock}
-        className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`hidden shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
           isGamesInDock
-            ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
+            ? "ml-2 w-[52px] scale-100 opacity-100 md:w-[60px] lg:ml-2.5 lg:w-16"
             : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
         }`}
       >
@@ -477,7 +477,7 @@ export function MacDock({
           onMouseEnter={() => setHoveredId("min-games")}
           onMouseLeave={() => setHoveredId((prev) => (prev === "min-games" ? null : prev))}
           aria-label="Restore minimized Arcade Games window"
-          className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[10px] border border-warning/35 bg-[#120f08]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-warning/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
+          className="group relative flex h-12 w-[52px] cursor-pointer flex-col overflow-visible rounded-[10px] border border-warning/35 bg-[#120f08]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-warning/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-[52px] md:w-[60px] lg:h-[52px] lg:w-16"
         >
           <span className={`${tooltipClass} ${hoveredId === "min-games" ? "opacity-100" : "opacity-0"}`}>
             iKG OS Arcade
@@ -499,9 +499,9 @@ export function MacDock({
 
       <div
         aria-hidden={!isMusicInDock}
-        className={`shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`hidden shrink-0 origin-center transition-[width,margin,opacity,transform] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:block ${
           isMusicInDock
-            ? "ml-2 w-14 scale-100 opacity-100 sm:ml-2.5 md:w-16"
+            ? "ml-2 w-[52px] scale-100 opacity-100 md:w-[60px] lg:ml-2.5 lg:w-16"
             : "pointer-events-none ml-0 w-0 scale-50 opacity-0"
         }`}
       >
@@ -512,7 +512,7 @@ export function MacDock({
           onMouseEnter={() => setHoveredId("min-music")}
           onMouseLeave={() => setHoveredId((prev) => (prev === "min-music" ? null : prev))}
           aria-label="Restore minimized Lo-Fi Music window"
-          className="group relative flex h-11 w-14 cursor-pointer flex-col overflow-visible rounded-[10px] border border-green/35 bg-[#0b1514]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-12 md:w-16"
+          className="group relative flex h-12 w-[52px] cursor-pointer flex-col overflow-visible rounded-[10px] border border-green/35 bg-[#0b1514]/95 shadow-[0_10px_22px_rgba(0,0,0,0.58)] transition-transform duration-150 ease-out hover:-translate-y-2 hover:scale-110 hover:border-green/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-bright md:h-[52px] md:w-[60px] lg:h-[52px] lg:w-16"
         >
           <span className={`${tooltipClass} ${hoveredId === "min-music" ? "opacity-100" : "opacity-0"}`}>
             Lo-Fi Hymns{isMusicPlaying ? " · Playing" : ""}

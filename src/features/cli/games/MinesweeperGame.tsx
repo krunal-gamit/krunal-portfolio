@@ -155,8 +155,8 @@ export function MinesweeperGame({ active = true }: { active?: boolean } = {}) {
   const flagsUsed = grid.flat().filter((c) => c.flagged).length;
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
-      <div className="flex w-full max-w-[340px] items-center justify-between gap-2">
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex w-full max-w-[268px] items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-mono text-[11.5px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-ink-muted tabular-nums">
             <Flag className="mr-1 inline size-3 text-warning" aria-hidden="true" />
@@ -198,8 +198,8 @@ export function MinesweeperGame({ active = true }: { active?: boolean } = {}) {
         </div>
       </div>
 
-      <div className="aspect-square w-full max-w-[340px] shrink-0 rounded-2xl border border-white/[0.14] bg-[#060b07] p-2">
-        <div className="grid h-full w-full grid-cols-8 grid-rows-8 gap-1" role="grid" aria-label="Minesweeper grid">
+      <div className="aspect-square w-full max-w-[268px] shrink-0 rounded-2xl border border-white/[0.14] bg-[#060b07] p-1.5">
+        <div className="grid h-full w-full grid-cols-8 grid-rows-8 gap-[3px]" role="grid" aria-label="Minesweeper grid">
           {grid.flatMap((row, r) =>
             row.map((cell, c) => (
               <button
@@ -211,7 +211,7 @@ export function MinesweeperGame({ active = true }: { active?: boolean } = {}) {
                   toggleFlag(r, c);
                 }}
                 aria-label={`Row ${r + 1}, Column ${c + 1}`}
-                className={`flex min-h-0 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border font-mono text-[13px] leading-none font-bold transition-colors ${
+                className={`flex min-h-0 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border font-mono text-[11.5px] leading-none font-bold transition-colors ${
                   cell.revealed
                     ? cell.mine
                       ? "border-error/60 bg-error/25 text-error"

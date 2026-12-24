@@ -64,54 +64,54 @@ export function RpsGame() {
   const findOption = (id: Choice | null) => OPTIONS.find((o) => o.id === id);
 
   return (
-    <div className="flex flex-col items-center gap-5 py-2">
-      <div className="grid w-full max-w-[340px] grid-cols-3 gap-2 text-center font-mono text-[11px]">
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+    <div className="flex flex-col items-center gap-3.5 py-1">
+      <div className="grid w-full max-w-[272px] grid-cols-3 gap-1.5 text-center font-mono text-[10.5px]">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-green-bright">Wins</div>
-          <div className="mt-0.5 text-lg font-semibold text-ink tabular-nums">{score.win}</div>
+          <div className="mt-0.5 text-base font-semibold text-ink tabular-nums">{score.win}</div>
         </div>
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-ink-dim">Streak</div>
-          <div className="mt-0.5 text-lg font-semibold text-warning tabular-nums">
+          <div className="mt-0.5 text-base font-semibold text-warning tabular-nums">
             {streak}
-            <span className="ml-1 text-[10px] text-ink-dim">/ {bestStreak}</span>
+            <span className="ml-1 text-[9.5px] text-ink-dim">/ {bestStreak}</span>
           </div>
         </div>
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-error">Losses</div>
-          <div className="mt-0.5 text-lg font-semibold text-ink tabular-nums">{score.lose}</div>
+          <div className="mt-0.5 text-base font-semibold text-ink tabular-nums">{score.lose}</div>
         </div>
       </div>
 
-      <div className="flex w-full max-w-[340px] items-center justify-around rounded-2xl border border-white/[0.12] bg-[#060b07] px-4 py-6">
+      <div className="flex w-full max-w-[272px] items-center justify-around rounded-2xl border border-white/[0.12] bg-[#060b07] px-3 py-4">
         <div className="flex flex-col items-center gap-1">
-          <span className="text-4xl">{findOption(playerChoice)?.symbol ?? "❔"}</span>
-          <span className="font-mono text-[10.5px] text-ink-dim uppercase">You</span>
+          <span className="text-3xl">{findOption(playerChoice)?.symbol ?? "❔"}</span>
+          <span className="font-mono text-[10px] text-ink-dim uppercase">You</span>
         </div>
         <span className="font-mono text-xs text-ink-dim">VS</span>
         <div className="flex flex-col items-center gap-1">
-          <span className="text-4xl">{findOption(cpuChoice)?.symbol ?? "❔"}</span>
-          <span className="font-mono text-[10.5px] text-ink-dim uppercase">CPU</span>
+          <span className="text-3xl">{findOption(cpuChoice)?.symbol ?? "❔"}</span>
+          <span className="font-mono text-[10px] text-ink-dim uppercase">CPU</span>
         </div>
       </div>
 
-      <div className="h-6 font-mono text-sm font-semibold">
+      <div className="h-5 font-mono text-xs font-semibold">
         {outcome === "win" && <span className="text-green-bright">You win this round!</span>}
         {outcome === "lose" && <span className="text-error">CPU takes this round.</span>}
         {outcome === "draw" && <span className="text-warning">Draw — go again!</span>}
-        {!outcome && <span className="text-xs font-normal text-ink-dim">Pick your move</span>}
+        {!outcome && <span className="text-[11px] font-normal text-ink-dim">Pick your move</span>}
       </div>
 
-      <div className="grid w-full max-w-[340px] grid-cols-3 gap-2.5">
+      <div className="grid w-full max-w-[272px] grid-cols-3 gap-2">
         {OPTIONS.map((opt) => (
           <button
             key={opt.id}
             type="button"
             onClick={() => play(opt.id)}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border border-white/[0.12] bg-white/[0.04] py-4 transition-all duration-150 hover:border-green/50 hover:bg-green/10 active:scale-95"
+            className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-white/[0.12] bg-white/[0.04] py-3 transition-all duration-150 hover:border-green/50 hover:bg-green/10 active:scale-95"
           >
-            <span className="text-3xl">{opt.symbol}</span>
-            <span className="font-mono text-[11px] text-ink">{opt.label}</span>
+            <span className="text-2xl">{opt.symbol}</span>
+            <span className="font-mono text-[10.5px] text-ink">{opt.label}</span>
           </button>
         ))}
       </div>

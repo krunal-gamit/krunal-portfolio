@@ -109,7 +109,7 @@ export function TicTacToeGame() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-3">
       {/* Mode switch */}
       <div className="flex items-center rounded-full border border-white/[0.12] bg-white/[0.04] p-0.5 text-[11.5px]">
         <button
@@ -133,23 +133,23 @@ export function TicTacToeGame() {
       </div>
 
       {/* Tally */}
-      <div className="grid w-full max-w-[300px] grid-cols-3 gap-2 text-center font-mono text-[11px]">
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+      <div className="grid w-full max-w-[240px] grid-cols-3 gap-1.5 text-center font-mono text-[10.5px]">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-green-bright">X {mode === "cpu" ? "(You)" : ""}</div>
-          <div className="mt-0.5 text-base font-semibold text-ink tabular-nums">{scores.x}</div>
+          <div className="mt-0.5 text-sm font-semibold text-ink tabular-nums">{scores.x}</div>
         </div>
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-ink-dim">Draws</div>
-          <div className="mt-0.5 text-base font-semibold text-ink tabular-nums">{scores.draw}</div>
+          <div className="mt-0.5 text-sm font-semibold text-ink tabular-nums">{scores.draw}</div>
         </div>
-        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-2">
+        <div className="rounded-xl border border-white/[0.09] bg-white/[0.03] py-1.5">
           <div className="text-warning">O {mode === "cpu" ? "(CPU)" : ""}</div>
-          <div className="mt-0.5 text-base font-semibold text-ink tabular-nums">{scores.o}</div>
+          <div className="mt-0.5 text-sm font-semibold text-ink tabular-nums">{scores.o}</div>
         </div>
       </div>
 
       {/* Board */}
-      <div className="grid aspect-square w-full max-w-[300px] shrink-0 grid-cols-3 grid-rows-3 gap-2 rounded-2xl border border-white/[0.14] bg-[#060b07] p-2.5">
+      <div className="grid aspect-square w-full max-w-[240px] shrink-0 grid-cols-3 grid-rows-3 gap-1.5 rounded-2xl border border-white/[0.14] bg-[#060b07] p-2">
         {board.map((cell, idx) => {
           const isWinCell = line?.includes(idx) ?? false;
           return (
@@ -159,7 +159,7 @@ export function TicTacToeGame() {
               onClick={() => handleCellClick(idx)}
               disabled={roundDone || cell !== null || (mode === "cpu" && turn === "O")}
               aria-label={`Cell ${idx + 1}${cell ? `, ${cell}` : ", empty"}`}
-              className={`flex min-h-0 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border font-display text-4xl leading-none font-bold transition-all duration-150 disabled:cursor-default ${
+              className={`flex min-h-0 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border font-display text-3xl leading-none font-bold transition-all duration-150 disabled:cursor-default ${
                 isWinCell
                   ? "border-green bg-green/20 shadow-[0_0_20px_rgba(139,255,0,0.3)]"
                   : "border-white/[0.08] bg-white/[0.03] hover:border-green/40 hover:bg-white/[0.06]"

@@ -122,8 +122,8 @@ export function GamesPortal({
           isMaximized
             ? "h-dvh max-w-none rounded-none border-none shadow-none"
             : activeGame === "pacman"
-              ? "max-h-[calc(100dvh-24px)] max-w-[780px] rounded-[20px] border border-white/[0.14] shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)]"
-              : "max-h-[calc(100dvh-24px)] max-w-[560px] rounded-[20px] border border-white/[0.14] shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)]"
+              ? "max-h-[calc(100dvh-24px)] max-w-[600px] rounded-[20px] border border-white/[0.14] shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)]"
+              : "max-h-[calc(100dvh-24px)] max-w-[440px] rounded-[20px] border border-white/[0.14] shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)]"
         }`}
       >
         <header
@@ -143,7 +143,7 @@ export function GamesPortal({
             >
               <span className="flex size-3 items-center justify-center rounded-full border border-[#e0443e]/80 bg-gradient-to-b from-[#ff7168] to-[#ff5f57]">
                 <X
-                  className="size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                  className="traffic-light-glyph size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
                   strokeWidth={3}
                   aria-hidden="true"
                 />
@@ -158,7 +158,7 @@ export function GamesPortal({
             >
               <span className="flex size-3 items-center justify-center rounded-full border border-[#d89e24]/80 bg-gradient-to-b from-[#ffcc4d] to-[#febc2e]">
                 <Minus
-                  className="size-2 text-[#6b4100] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                  className="traffic-light-glyph size-2 text-[#6b4100] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
                   strokeWidth={3}
                   aria-hidden="true"
                 />
@@ -175,13 +175,13 @@ export function GamesPortal({
               <span className="flex size-3 items-center justify-center rounded-full border border-[#1aab29]/80 bg-gradient-to-b from-[#3ad951] to-[#28c840]">
                 {isMaximized ? (
                   <Minimize2
-                    className="size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                    className="traffic-light-glyph size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
                     strokeWidth={3}
                     aria-hidden="true"
                   />
                 ) : (
                   <Maximize2
-                    className="size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                    className="traffic-light-glyph size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
                     strokeWidth={3}
                     aria-hidden="true"
                   />
@@ -209,23 +209,23 @@ export function GamesPortal({
         </header>
 
         <div
-          className={`no-scrollbar flex flex-1 flex-col overflow-y-auto p-4 sm:p-5 ${
+          className={`no-scrollbar flex flex-1 flex-col overflow-y-auto p-3 sm:p-4 ${
             isMaximized ? "items-center justify-center" : ""
           }`}
         >
           {!activeGame ? (
-            <div className={`w-full ${isMaximized ? "max-w-[780px]" : ""}`}>
-              <div className="mb-3.5 flex items-baseline justify-between px-0.5">
-                <span className="font-mono text-[10.5px] tracking-[0.14em] text-green uppercase">
+            <div className={`w-full ${isMaximized ? "max-w-[720px]" : ""}`}>
+              <div className="mb-2.5 flex items-baseline justify-between px-0.5">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-green uppercase">
                   Games
                 </span>
-                <span className="font-mono text-[10.5px] text-ink-dim">
+                <span className="font-mono text-[10px] text-ink-dim">
                   8 mini-games · local scores
                 </span>
               </div>
 
               <div
-                className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${
+                className={`grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${
                   isMaximized ? "lg:grid-cols-4" : ""
                 }`}
               >
@@ -234,16 +234,16 @@ export function GamesPortal({
                     key={game.id}
                     type="button"
                     onClick={() => setActiveGame(game.id)}
-                    className="group flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-3 text-left transition-colors duration-150 hover:border-green/40 hover:bg-white/[0.055]"
+                    className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2.5 text-left transition-colors duration-150 hover:border-green/40 hover:bg-white/[0.055]"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] transition-colors group-hover:bg-green/[0.1]">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] transition-colors group-hover:bg-green/[0.1]">
                       <GameGlyph id={game.id} />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate font-display text-[13.5px] font-medium text-ink group-hover:text-green-bright">
+                      <div className="truncate font-display text-[13px] font-medium text-ink group-hover:text-green-bright">
                         {game.title}
                       </div>
-                      <div className="truncate font-mono text-[10.5px] text-ink-dim">
+                      <div className="truncate font-mono text-[10px] text-ink-dim">
                         {game.hint}
                       </div>
                     </div>

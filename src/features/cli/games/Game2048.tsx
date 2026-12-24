@@ -207,8 +207,8 @@ export function Game2048({ active = true }: { active?: boolean } = {}) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
-      <div className="flex w-full max-w-[340px] items-center justify-between gap-2">
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex w-full max-w-[264px] items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-mono text-[12px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-ink-muted tabular-nums">
             SCORE <strong className="text-green-bright">{score}</strong>
@@ -232,16 +232,16 @@ export function Game2048({ active = true }: { active?: boolean } = {}) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative aspect-square w-full max-w-[340px] shrink-0 touch-none rounded-2xl border border-white/[0.14] bg-[#060b07] p-2.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.75)]"
+        className="relative aspect-square w-full max-w-[264px] shrink-0 touch-none rounded-2xl border border-white/[0.14] bg-[#060b07] p-2 shadow-[inset_0_0_32px_rgba(0,0,0,0.75)]"
       >
-        <div className="grid h-full w-full grid-cols-4 grid-rows-4 gap-2" role="grid" aria-label="2048 board">
+        <div className="grid h-full w-full grid-cols-4 grid-rows-4 gap-1.5" role="grid" aria-label="2048 board">
           {board.flatMap((row, r) =>
             row.map((val, c) => (
               <div
                 key={`${r}-${c}`}
-                className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-xl border font-display leading-none font-bold tabular-nums transition-colors duration-100 ${tileStyle(
+                className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg border font-display leading-none font-bold tabular-nums transition-colors duration-100 ${tileStyle(
                   val
-                )} ${val >= 1024 ? "text-lg sm:text-xl" : val >= 128 ? "text-xl sm:text-2xl" : "text-2xl"}`}
+                )} ${val >= 1024 ? "text-sm sm:text-base" : val >= 128 ? "text-lg" : "text-xl"}`}
               >
                 {val > 0 ? val : ""}
               </div>

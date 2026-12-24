@@ -454,7 +454,7 @@ export function StillnessPortal({ initialSituation = null, onClose }: StillnessP
             >
               <span className="flex size-3 items-center justify-center rounded-full border border-[#e0443e]/80 bg-gradient-to-b from-[#ff7168] to-[#ff5f57]">
                 <X
-                  className="size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                  className="traffic-light-glyph size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
                   strokeWidth={3}
                   aria-hidden="true"
                 />

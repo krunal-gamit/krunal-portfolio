@@ -368,4 +368,11 @@
       animation: none !important;
     }
   }
+
+  /* Keep macOS traffic-light control glyphs visible on touch devices without hover */
+  @media (hover: none), (pointer: coarse) {
+    .traffic-light-glyph {
+      opacity: 1 !important;
+    }
+  }
 }

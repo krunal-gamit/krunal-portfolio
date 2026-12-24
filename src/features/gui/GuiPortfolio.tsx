@@ -196,11 +196,21 @@ export function GuiPortfolio() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileMenuOpen(false);
     };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
   }, [mobileMenuOpen]);
 
   const scrollToTop = () => {
@@ -251,15 +261,13 @@ export function GuiPortfolio() {
             <span className="flex h-7 min-w-7 items-center justify-center rounded-full border border-green/35 bg-green/10 px-2 font-pixel text-[17px] leading-none text-green">
               iKG
             </span>
-            <span className="hidden sm:inline">{profile.name}</span>
+            <span className="truncate">{profile.name}</span>
           </a>
 
+          {/* Desktop inline navigation */}
           <nav
-            id="site-nav"
             aria-label="Main navigation"
-            className={`fixed top-0 right-0 z-40 flex h-dvh w-[270px] flex-col justify-center gap-2 border-l border-white/[0.1] bg-[#080d09]/96 p-8 backdrop-blur-2xl transition-transform duration-300 ease-out motion-reduce:transition-none md:static md:h-auto md:w-auto md:translate-x-0 md:flex-row md:items-center md:gap-1 md:border-l-0 md:bg-transparent md:p-0 md:backdrop-blur-none ${
-              mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-            }`}
+            className="hidden items-center gap-1 md:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
@@ -268,8 +276,7 @@ export function GuiPortfolio() {
                   key={item.id}
                   href={`#${item.id}`}
                   aria-current={isActive ? "true" : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`rounded-full px-3.5 py-2 font-sans text-[13.5px] transition-colors duration-150 md:py-1.5 ${
+                  className={`rounded-full px-3.5 py-1.5 font-sans text-[13.5px] transition-colors duration-150 ${
                     isActive
                       ? "bg-white/[0.1] font-medium text-ink"
                       : "text-ink-muted hover:bg-white/[0.05] hover:text-ink"
@@ -282,34 +289,163 @@ export function GuiPortfolio() {
 
             <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setMode("cli");
-              }}
+              onClick={() => setMode("cli")}
               aria-label="Switch to iKG OS"
-              className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-green/35 bg-green/10 px-4 py-2 font-mono text-xs font-medium text-green-bright transition-colors duration-150 hover:border-green hover:bg-green hover:text-bg md:mt-0 md:ml-2 md:min-h-8 md:px-3.5 md:py-1.5"
+              className="ml-2 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-green/35 bg-green/10 px-3.5 py-1.5 font-mono text-xs font-medium text-green-bright transition-colors duration-150 hover:border-green hover:bg-green hover:text-bg"
             >
               <Monitor className="size-3.5" strokeWidth={2} aria-hidden="true" />
               <span>OS</span>
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="site-nav"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="relative z-50 flex size-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-ink md:hidden"
-          >
-            {mobileMenuOpen ? (
-              <X className="size-4" strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Menu className="size-4" strokeWidth={2} aria-hidden="true" />
-            )}
-          </button>
+          {/* Mobile quick actions */}
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              type="button"
+              onClick={() => setMode("cli")}
+              aria-label="Switch to iKG OS"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-green/35 bg-green/10 px-3 font-mono text-[11px] font-medium text-green-bright transition-colors active:bg-green active:text-bg"
+            >
+              <Monitor className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              <span>OS</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-site-nav"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink transition-colors hover:border-green/45 hover:text-green-bright"
+            >
+              {mobileMenuOpen ? (
+                <X className="size-4" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Menu className="size-4" strokeWidth={2} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
+
+      {/* Mobile slide-over navigation drawer (rendered outside backdrop-blur header so fixed fills full viewport) */}
+      <div
+        className={`fixed inset-0 z-50 transition-opacity duration-250 md:hidden ${
+          mobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div
+          className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+
+        <nav
+          id="mobile-site-nav"
+          aria-label="Mobile navigation"
+          className={`absolute top-0 right-0 flex h-dvh w-[min(290px,82vw)] flex-col justify-between border-l border-white/[0.1] bg-[#070b08]/97 p-6 shadow-[-20px_0_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+            mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 min-w-7 items-center justify-center rounded-full border border-green/35 bg-green/10 px-2 font-pixel text-[17px] leading-none text-green">
+                iKG
+              </span>
+              <span className="font-mono text-[11px] tracking-[0.1em] text-ink-dim uppercase">
+                Menu
+              </span>
+            </div>
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink hover:border-green/45 hover:text-green-bright"
+            >
+              <X className="size-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="my-auto flex flex-col gap-1.5 py-6">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  aria-current={isActive ? "true" : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 font-display text-[17px] transition-colors duration-150 ${
+                    isActive
+                      ? "bg-green/[0.1] font-medium text-green-bright"
+                      : "text-ink-muted hover:bg-white/[0.05] hover:text-ink"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span className="size-1.5 rounded-full bg-green" aria-hidden="true" />
+                  )}
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="space-y-4 border-t border-white/[0.08] pt-4">
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setMode("cli");
+              }}
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-green px-4 py-2.5 font-display text-[13.5px] font-semibold text-bg transition-colors hover:bg-green-bright"
+            >
+              <Monitor className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              <span>Switch to iKG OS</span>
+            </button>
+
+            {(profile.linkedinUrl || profile.githubUrl || profile.instagramUrl) && (
+              <div className="flex items-center justify-center gap-4 font-mono text-[11px] text-ink-dim">
+                {profile.linkedinUrl && (
+                  <a
+                    href={profile.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className="text-ink-dim hover:text-green-bright"
+                  >
+                    LinkedIn
+                  </a>
+                )}
+                {profile.githubUrl && (
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className="text-ink-dim hover:text-green-bright"
+                  >
+                    GitHub
+                  </a>
+                )}
+                {profile.instagramUrl && (
+                  <a
+                    href={profile.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className="text-ink-dim hover:text-green-bright"
+                  >
+                    Instagram
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </nav>
+      </div>
 
       <main id="main-content" tabIndex={-1} className="relative z-10 flex-1">
         {/* Minimal two-column editorial Hero with subtle scroll parallax */}

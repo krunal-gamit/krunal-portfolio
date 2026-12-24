@@ -291,7 +291,7 @@ export function FinderWindow({
             className="flex size-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright"
           >
             <span className="flex size-3 items-center justify-center rounded-full border border-[#e0443e]/80 bg-gradient-to-b from-[#ff7168] to-[#ff5f57] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-100 active:scale-90">
-              <X className="size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+              <X className="traffic-light-glyph size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
             </span>
           </button>
           <button
@@ -302,7 +302,7 @@ export function FinderWindow({
             className="flex size-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-bright"
           >
             <span className="flex size-3 items-center justify-center rounded-full border border-[#d89e24]/80 bg-gradient-to-b from-[#ffcc4d] to-[#febc2e] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-100 active:scale-90">
-              <Minus className="size-2 text-[#6b4100] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+              <Minus className="traffic-light-glyph size-2 text-[#6b4100] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
             </span>
           </button>
           <button
@@ -315,9 +315,9 @@ export function FinderWindow({
           >
             <span className="flex size-3 items-center justify-center rounded-full border border-[#1aab29]/80 bg-gradient-to-b from-[#3ad951] to-[#28c840] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-100 active:scale-90">
               {isMaximized ? (
-                <Minimize2 className="size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+                <Minimize2 className="traffic-light-glyph size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+                <Maximize2 className="traffic-light-glyph size-[7px] text-[#004d0c] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
               )}
             </span>
           </button>
@@ -395,7 +395,9 @@ export function FinderWindow({
                 aria-label="Close Finder window"
                 className="flex size-5 items-center justify-center rounded-full"
               >
-                <span className="size-3 rounded-full border border-[#e0443e]/80 bg-gradient-to-b from-[#ff7168] to-[#ff5f57]" />
+                <span className="flex size-3 items-center justify-center rounded-full border border-[#e0443e]/80 bg-gradient-to-b from-[#ff7168] to-[#ff5f57]">
+                  <X className="traffic-light-glyph size-2 text-[#4c0002] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+                </span>
               </button>
               <button
                 type="button"
@@ -403,7 +405,9 @@ export function FinderWindow({
                 aria-label="Minimize Finder window"
                 className="flex size-5 items-center justify-center rounded-full"
               >
-                <span className="size-3 rounded-full border border-[#d89e24]/80 bg-gradient-to-b from-[#ffcc4d] to-[#febc2e]" />
+                <span className="flex size-3 items-center justify-center rounded-full border border-[#d89e24]/80 bg-gradient-to-b from-[#ffcc4d] to-[#febc2e]">
+                  <Minus className="traffic-light-glyph size-2 text-[#6b4100] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" strokeWidth={3} aria-hidden="true" />
+                </span>
               </button>
             </div>
 

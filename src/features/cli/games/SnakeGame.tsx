@@ -196,9 +196,9 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
   snake.forEach((p, idx) => snakeMap.set(`${p.x},${p.y}`, idx));
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
+    <div className="flex flex-col items-center gap-2.5">
       {/* Score bar */}
-      <div className="flex w-full max-w-[360px] items-center justify-between gap-2">
+      <div className="flex w-full max-w-[264px] items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-mono text-[12px]">
           <span className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-ink-muted tabular-nums">
             SCORE <strong className="text-green-bright">{score}</strong>
@@ -238,7 +238,7 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative aspect-square w-full max-w-[340px] shrink-0 touch-none overflow-hidden rounded-2xl border border-dashed border-green/35 bg-[#060b07] p-1.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.75)]"
+        className="relative aspect-square w-full max-w-[264px] shrink-0 touch-none overflow-hidden rounded-2xl border border-dashed border-green/35 bg-[#060b07] p-1.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.75)]"
       >
         <div
           className="grid h-full w-full gap-[2px]"
@@ -305,7 +305,7 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDirection("UP")}
           aria-label="Move up"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
         >
           <ArrowUp className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -314,7 +314,7 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDirection("LEFT")}
           aria-label="Move left"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
         >
           <ArrowLeft className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -322,7 +322,7 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDirection("DOWN")}
           aria-label="Move down"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
         >
           <ArrowDown className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -330,7 +330,7 @@ export function SnakeGame({ active = true }: { active?: boolean } = {}) {
           type="button"
           onClick={() => queueDirection("RIGHT")}
           aria-label="Move right"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.05] text-ink active:border-green active:bg-green/20"
         >
           <ArrowRight className="size-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
